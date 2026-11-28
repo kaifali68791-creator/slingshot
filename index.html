@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Mini Slingshot Challenge — Friends Edition</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!--
+    Loading screen: shown until the Phaser engine is ready.
+    The title matches the game's full title.
+  -->
+  <div id="loading-screen">
+    <div class="loading-content">
+      <p class="title">Mini Slingshot Challenge — Friends Edition</p>
+      <div class="spinner"></div>
+    </div>
+  </div>
+
+  <!-- The Phaser canvas will be placed inside this container. -->
+  <div id="game-container"></div>
+
+  <!-- Shown over the game when Phaser has finished initializing. -->
+  <div id="ready-message" class="hidden"></div>
+
+  <!-- Phaser 3.60.0 (UMD global: `Phaser`). Verified CDN URL. -->
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js"></script>
+  <!-- Your own game code goes here (loaded last). -->
+  <script src="js/main.js"></script>
+</body>
+</html>
