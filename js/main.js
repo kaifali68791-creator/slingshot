@@ -2848,3 +2848,5 @@ const game = new Phaser.Game({
  * ------------------------------------------------------------------ */
 console.log('✅ Mini Slingshot Challenge — Friends Edition is running.');
 console.log('   Open the browser console (F12) to see this message.');
+
+(function(){var o=document.getElementById('rotate-overlay');function check(){var portrait=window.innerHeight>window.innerWidth;if(o)o.style.display=portrait?'flex':'none';}window.addEventListener('resize',check);window.addEventListener('orientationchange',check);check();if(screen.orientation&&screen.orientation.lock){screen.orientation.lock('landscape').catch(function(){});} })();

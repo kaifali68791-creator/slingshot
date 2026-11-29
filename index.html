@@ -26,7 +26,10 @@
   </div>
 
   <!-- The Phaser canvas will be placed inside this container. -->
-  <div id="game-container"></div>
+  <div id="rotate-overlay" style="display:none;position:fixed;inset:0;z-index:9999;background:#000;color:#fff;align-items:center;justify-content:center;flex-direction:column;font-family:Arial,sans-serif;text-align:center;">
+    <div style="font-size:64px;margin-bottom:16px;">📱↻</div>
+    <div style="font-size:22px;font-weight:bold;">Please rotate your phone</div>
+  </div>
 
   <!-- Shown over the game when Phaser has finished initializing. -->
   <div id="ready-message" class="hidden"></div>
