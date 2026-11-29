@@ -38,7 +38,7 @@ class BootScene extends Phaser.Scene {
     this.load.image('kaif', 'kaif.png');
     this.load.image('ik', 'ik .png');
     this.load.image('biku', 'biku pal.png');
-    this.load.image('vikash', 'vikash rangdaar.png');
+    this.load.image('vikash', 'Vikash Babu.png');
     this.load.image('group', 'new group.png');
     this.load.image('mountain', 'assets/mountain.jpg');
   }
@@ -514,7 +514,7 @@ LEVELS[0] = {
     },
     {
       key: "vikash",
-      name: "Vikash Rangdaar",
+      name: "Vikash Babu",
       color: 16765503,
       face: 62,
       x: 810,
@@ -577,10 +577,10 @@ LEVELS[1] = {
   targets: [
     { key: "ik", name: "Ik", color: 16740518, face: 62, x: 440, y: 480, supports: ["base1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 66, x: 580, y: 480, supports: ["base2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 62, x: 720, y: 480, supports: ["base3"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 62, x: 720, y: 480, supports: ["base3"] },
     { key: "ik", name: "Ik", color: 16740518, face: 62, x: 510, y: 340, supports: ["mid1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 66, x: 650, y: 340, supports: ["mid2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 62, x: 580, y: 210, supports: ["top1"] }
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 62, x: 580, y: 210, supports: ["top1"] }
   ],
 
   blocks: [
@@ -610,10 +610,10 @@ LEVELS[2] = {
   targets: [
     { key: "ik", name: "Ik", color: 16740518, face: 62, x: 420, y: 480, supports: ["base1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 66, x: 560, y: 480, supports: ["base2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 62, x: 700, y: 480, supports: ["base3"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 62, x: 700, y: 480, supports: ["base3"] },
     { key: "ik", name: "Ik", color: 16740518, face: 62, x: 490, y: 350, supports: ["mid1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 66, x: 630, y: 350, supports: ["mid2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 62, x: 560, y: 220, supports: ["top1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 62, x: 560, y: 220, supports: ["top1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 66, x: 560, y: 100, supports: ["top2"] }
   ],
 
@@ -648,11 +648,11 @@ LEVELS[3] = {
   targets: [
     { key: "ik", name: "Ik", color: 16740518, face: 48, x: 420, y: 480, supports: ["base1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 48, x: 560, y: 480, supports: ["base2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 48, x: 700, y: 480, supports: ["base3"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 48, x: 700, y: 480, supports: ["base3"] },
 
     { key: "ik", name: "Ik", color: 16740518, face: 48, x: 450, y: 350, supports: ["mid1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 48, x: 590, y: 350, supports: ["mid2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 48, x: 730, y: 350, supports: ["mid3"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 48, x: 730, y: 350, supports: ["mid3"] },
 
     { key: "ik", name: "Ik", color: 16740518, face: 48, x: 510, y: 200, supports: ["top1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 48, x: 670, y: 200, supports: ["top2"] }
@@ -690,15 +690,15 @@ LEVELS[4] = {
     // Bottom row - 3 targets
     { key: "ik", name: "Ik", color: 16740518, face: 42, x: 420, y: 480, supports: ["base1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 42, x: 560, y: 480, supports: ["base2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 42, x: 700, y: 480, supports: ["base3"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 42, x: 700, y: 480, supports: ["base3"] },
 
     // Middle row - 3 targets
     { key: "biku", name: "Biku Pal", color: 7064575, face: 42, x: 420, y: 350, supports: ["mid1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 42, x: 560, y: 350, supports: ["mid2"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 42, x: 560, y: 350, supports: ["mid2"] },
     { key: "ik", name: "Ik", color: 16740518, face: 42, x: 700, y: 350, supports: ["mid3"] },
 
     // Top row - 3 targets
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 42, x: 420, y: 210, supports: ["top1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 42, x: 420, y: 210, supports: ["top1"] },
     { key: "ik", name: "Ik", color: 16740518, face: 42, x: 560, y: 210, supports: ["top2"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 42, x: 700, y: 210, supports: ["top3"] }
   ],
@@ -743,15 +743,15 @@ LEVELS[5] = {
   targets: [
     { key: "ik", name: "Ik", color: 16740518, face: 38, x: 400, y: 480, supports: ["base1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 38, x: 540, y: 480, supports: ["base2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 38, x: 680, y: 480, supports: ["base3"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 38, x: 680, y: 480, supports: ["base3"] },
 
     { key: "biku", name: "Biku Pal", color: 7064575, face: 38, x: 470, y: 350, supports: ["mid1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 38, x: 610, y: 350, supports: ["mid2"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 38, x: 610, y: 350, supports: ["mid2"] },
     { key: "ik", name: "Ik", color: 16740518, face: 38, x: 750, y: 350, supports: ["mid3"] },
 
     { key: "ik", name: "Ik", color: 16740518, face: 38, x: 470, y: 220, supports: ["top1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 38, x: 610, y: 220, supports: ["top2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 38, x: 750, y: 220, supports: ["top3"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 38, x: 750, y: 220, supports: ["top3"] },
 
     { key: "biku", name: "Biku Pal", color: 7064575, face: 38, x: 610, y: 90, supports: ["crown"] }
   ],
@@ -788,15 +788,15 @@ LEVELS[6] = {
   targets: [
     { key: "ik", name: "Ik", color: 16740518, face: 34, x: 390, y: 480, supports: ["base1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 34, x: 530, y: 480, supports: ["base2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 34, x: 670, y: 480, supports: ["base3"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 34, x: 670, y: 480, supports: ["base3"] },
 
     { key: "biku", name: "Biku Pal", color: 7064575, face: 34, x: 460, y: 350, supports: ["mid1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 34, x: 600, y: 350, supports: ["mid2"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 34, x: 600, y: 350, supports: ["mid2"] },
     { key: "ik", name: "Ik", color: 16740518, face: 34, x: 740, y: 350, supports: ["mid3"] },
 
     { key: "ik", name: "Ik", color: 16740518, face: 34, x: 460, y: 220, supports: ["top1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 34, x: 600, y: 220, supports: ["top2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 34, x: 740, y: 220, supports: ["top3"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 34, x: 740, y: 220, supports: ["top3"] },
 
     { key: "ik", name: "Ik", color: 16740518, face: 34, x: 530, y: 90, supports: ["crown1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 34, x: 670, y: 90, supports: ["crown2"] }
@@ -839,22 +839,22 @@ LEVELS[7] = {
     // Bottom row - 3
     { key: "ik", name: "Ik", color: 16740518, face: 30, x: 390, y: 480, supports: ["base1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 30, x: 530, y: 480, supports: ["base2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 30, x: 670, y: 480, supports: ["base3"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 30, x: 670, y: 480, supports: ["base3"] },
 
     // Second row - 3
     { key: "biku", name: "Biku Pal", color: 7064575, face: 30, x: 460, y: 350, supports: ["mid1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 30, x: 600, y: 350, supports: ["mid2"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 30, x: 600, y: 350, supports: ["mid2"] },
     { key: "ik", name: "Ik", color: 16740518, face: 30, x: 740, y: 350, supports: ["mid3"] },
 
     // Third row - 3
     { key: "ik", name: "Ik", color: 16740518, face: 30, x: 460, y: 220, supports: ["top1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 30, x: 600, y: 220, supports: ["top2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 30, x: 740, y: 220, supports: ["top3"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 30, x: 740, y: 220, supports: ["top3"] },
 
     // Top row - 3
     { key: "biku", name: "Biku Pal", color: 7064575, face: 30, x: 460, y: 90, supports: ["crown1"] },
     { key: "ik", name: "Ik", color: 16740518, face: 30, x: 600, y: 90, supports: ["crown2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 30, x: 740, y: 90, supports: ["crown3"] }
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 30, x: 740, y: 90, supports: ["crown3"] }
   ],
 
   blocks: [
@@ -895,23 +895,23 @@ LEVELS[8] = {
     // Bottom row - 4
     { key: "ik", name: "Ik", color: 16740518, face: 28, x: 380, y: 480, supports: ["base1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 28, x: 500, y: 480, supports: ["base2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 28, x: 620, y: 480, supports: ["base3"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 28, x: 620, y: 480, supports: ["base3"] },
     { key: "ik", name: "Ik", color: 16740518, face: 28, x: 740, y: 480, supports: ["base4"] },
 
     // Second row - 3
     { key: "biku", name: "Biku Pal", color: 7064575, face: 28, x: 440, y: 350, supports: ["mid1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 28, x: 560, y: 350, supports: ["mid2"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 28, x: 560, y: 350, supports: ["mid2"] },
     { key: "ik", name: "Ik", color: 16740518, face: 28, x: 680, y: 350, supports: ["mid3"] },
 
     // Third row - 3
     { key: "ik", name: "Ik", color: 16740518, face: 28, x: 440, y: 220, supports: ["top1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 28, x: 560, y: 220, supports: ["top2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 28, x: 680, y: 220, supports: ["top3"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 28, x: 680, y: 220, supports: ["top3"] },
 
     // Top row - 3
     { key: "biku", name: "Biku Pal", color: 7064575, face: 28, x: 440, y: 90, supports: ["crown1"] },
     { key: "ik", name: "Ik", color: 16740518, face: 28, x: 560, y: 90, supports: ["crown2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 28, x: 680, y: 90, supports: ["crown3"] }
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 28, x: 680, y: 90, supports: ["crown3"] }
   ],
 
   blocks: [
@@ -961,22 +961,22 @@ LEVELS[9] = {
     // Bottom row - 4
     { key: "ik", name: "Ik", color: 16740518, face: 26, x: 370, y: 480, supports: ["base1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 26, x: 490, y: 480, supports: ["base2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 26, x: 610, y: 480, supports: ["base3"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 26, x: 610, y: 480, supports: ["base3"] },
     { key: "ik", name: "Ik", color: 16740518, face: 26, x: 730, y: 480, supports: ["base4"] },
 
     // Second row - 4
     { key: "biku", name: "Biku Pal", color: 7064575, face: 26, x: 430, y: 350, supports: ["mid1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 26, x: 550, y: 350, supports: ["mid2"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 26, x: 550, y: 350, supports: ["mid2"] },
     { key: "ik", name: "Ik", color: 16740518, face: 26, x: 670, y: 350, supports: ["mid3"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 26, x: 790, y: 350, supports: ["mid4"] },
 
     // Third row - 3
     { key: "ik", name: "Ik", color: 16740518, face: 26, x: 430, y: 220, supports: ["top1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 26, x: 610, y: 220, supports: ["top2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 26, x: 790, y: 220, supports: ["top3"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 26, x: 790, y: 220, supports: ["top3"] },
 
     // Top row - 3
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 26, x: 430, y: 90, supports: ["crown1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 26, x: 430, y: 90, supports: ["crown1"] },
     { key: "ik", name: "Ik", color: 16740518, face: 26, x: 610, y: 90, supports: ["crown2"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 26, x: 790, y: 90, supports: ["crown3"] }
   ],
@@ -1031,25 +1031,25 @@ LEVELS[10] = {
     // Left tower - bottom row (4)
     { key: "ik", name: "Ik", color: 16740518, face: 26, x: 350, y: 480, supports: ["Lbase1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 26, x: 450, y: 480, supports: ["Lbase2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 26, x: 350, y: 350, supports: ["Lmid1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 26, x: 350, y: 350, supports: ["Lmid1"] },
     { key: "ik", name: "Ik", color: 16740518, face: 26, x: 450, y: 350, supports: ["Lmid2"] },
 
     // Right tower - bottom row (4)
     { key: "biku", name: "Biku Pal", color: 7064575, face: 26, x: 750, y: 480, supports: ["Rbase1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 26, x: 850, y: 480, supports: ["Rbase2"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 26, x: 850, y: 480, supports: ["Rbase2"] },
     { key: "ik", name: "Ik", color: 16740518, face: 26, x: 750, y: 350, supports: ["Rmid1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 26, x: 850, y: 350, supports: ["Rmid2"] },
 
     // Upper tower targets (4)
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 26, x: 350, y: 220, supports: ["Ltop1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 26, x: 350, y: 220, supports: ["Ltop1"] },
     { key: "ik", name: "Ik", color: 16740518, face: 26, x: 450, y: 220, supports: ["Ltop2"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 26, x: 750, y: 220, supports: ["Rtop1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 26, x: 850, y: 220, supports: ["Rtop2"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 26, x: 850, y: 220, supports: ["Rtop2"] },
 
     // Bridge targets (3)
     { key: "ik", name: "Ik", color: 16740518, face: 26, x: 550, y: 350, supports: ["bridge1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 26, x: 610, y: 220, supports: ["bridge2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 26, x: 670, y: 350, supports: ["bridge3"] }
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 26, x: 670, y: 350, supports: ["bridge3"] }
   ],
 
   blocks: [
@@ -1104,24 +1104,24 @@ LEVELS[11] = {
     // Bottom row - 6
     { key: "ik", name: "Ik", color: 16740518, face: 24, x: 350, y: 480, supports: ["base1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 24, x: 450, y: 480, supports: ["base2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 24, x: 550, y: 480, supports: ["base3"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 24, x: 550, y: 480, supports: ["base3"] },
     { key: "ik", name: "Ik", color: 16740518, face: 24, x: 650, y: 480, supports: ["base4"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 24, x: 750, y: 480, supports: ["base5"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 24, x: 850, y: 480, supports: ["base6"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 24, x: 850, y: 480, supports: ["base6"] },
 
     // Second row - 4
     { key: "biku", name: "Biku Pal", color: 7064575, face: 24, x: 400, y: 350, supports: ["mid1"] },
     { key: "ik", name: "Ik", color: 16740518, face: 24, x: 500, y: 350, supports: ["mid2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 24, x: 700, y: 350, supports: ["mid3"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 24, x: 700, y: 350, supports: ["mid3"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 24, x: 800, y: 350, supports: ["mid4"] },
 
     // Third row - 3
     { key: "ik", name: "Ik", color: 16740518, face: 24, x: 450, y: 220, supports: ["top1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 24, x: 600, y: 220, supports: ["top2"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 24, x: 600, y: 220, supports: ["top2"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 24, x: 750, y: 220, supports: ["top3"] },
 
     // Top row - 3
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 24, x: 500, y: 90, supports: ["crown1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 24, x: 500, y: 90, supports: ["crown1"] },
     { key: "ik", name: "Ik", color: 16740518, face: 24, x: 650, y: 90, supports: ["crown2"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 24, x: 600, y: 40, supports: ["crownTop"] }
   ],
@@ -1179,26 +1179,26 @@ LEVELS[12] = {
     // Left tower - 5
     { key: "ik", name: "Ik", color: 16740518, face: 23, x: 350, y: 480, supports: ["Lbase1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 23, x: 450, y: 480, supports: ["Lbase2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 23, x: 350, y: 350, supports: ["Lmid1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 23, x: 350, y: 350, supports: ["Lmid1"] },
     { key: "ik", name: "Ik", color: 16740518, face: 23, x: 450, y: 350, supports: ["Lmid2"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 23, x: 400, y: 220, supports: ["Ltop"] },
 
     // Right tower - 5
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 23, x: 750, y: 480, supports: ["Rbase1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 23, x: 750, y: 480, supports: ["Rbase1"] },
     { key: "ik", name: "Ik", color: 16740518, face: 23, x: 850, y: 480, supports: ["Rbase2"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 23, x: 750, y: 350, supports: ["Rmid1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 23, x: 850, y: 350, supports: ["Rmid2"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 23, x: 850, y: 350, supports: ["Rmid2"] },
     { key: "ik", name: "Ik", color: 16740518, face: 23, x: 800, y: 220, supports: ["Rtop"] },
 
     // Hanging bridge targets - 4
     { key: "biku", name: "Biku Pal", color: 7064575, face: 23, x: 520, y: 440, supports: ["bridge1"] },
     { key: "ik", name: "Ik", color: 16740518, face: 23, x: 610, y: 440, supports: ["bridge2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 23, x: 700, y: 440, supports: ["bridge3"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 23, x: 700, y: 440, supports: ["bridge3"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 23, x: 610, y: 310, supports: ["bridgeTop"] },
 
     // Upper center tower - 3
     { key: "ik", name: "Ik", color: 16740518, face: 23, x: 550, y: 180, supports: ["crown1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 23, x: 670, y: 180, supports: ["crown2"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 23, x: 670, y: 180, supports: ["crown2"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 23, x: 610, y: 90, supports: ["crownTop"] }
   ],
 
@@ -1254,28 +1254,28 @@ LEVELS[13] = {
     // Bottom row - 6
     { key: "ik", name: "Ik", color: 16740518, face: 23, x: 350, y: 480, supports: ["base1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 23, x: 450, y: 480, supports: ["base2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 23, x: 550, y: 480, supports: ["base3"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 23, x: 550, y: 480, supports: ["base3"] },
     { key: "ik", name: "Ik", color: 16740518, face: 23, x: 650, y: 480, supports: ["base4"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 23, x: 750, y: 480, supports: ["base5"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 23, x: 850, y: 480, supports: ["base6"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 23, x: 850, y: 480, supports: ["base6"] },
 
     // Second row - 5
     { key: "biku", name: "Biku Pal", color: 7064575, face: 23, x: 400, y: 350, supports: ["mid1"] },
     { key: "ik", name: "Ik", color: 16740518, face: 23, x: 500, y: 350, supports: ["mid2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 23, x: 600, y: 350, supports: ["mid3"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 23, x: 600, y: 350, supports: ["mid3"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 23, x: 700, y: 350, supports: ["mid4"] },
     { key: "ik", name: "Ik", color: 16740518, face: 23, x: 800, y: 350, supports: ["mid5"] },
 
     // Third row - 4
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 23, x: 450, y: 220, supports: ["top1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 23, x: 450, y: 220, supports: ["top1"] },
     { key: "ik", name: "Ik", color: 16740518, face: 23, x: 550, y: 220, supports: ["top2"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 23, x: 650, y: 220, supports: ["top3"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 23, x: 750, y: 220, supports: ["top4"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 23, x: 750, y: 220, supports: ["top4"] },
 
     // Diamond crown - 3
     { key: "ik", name: "Ik", color: 16740518, face: 23, x: 500, y: 90, supports: ["crown1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 23, x: 600, y: 90, supports: ["crown2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 23, x: 700, y: 90, supports: ["crown3"] }
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 23, x: 700, y: 90, supports: ["crown3"] }
   ],
 
   blocks: [
@@ -1326,29 +1326,29 @@ LEVELS[14] = {
     { key: "ik", name: "Ik", color: 16740518, face: 22, x: 345, y: 465, supports: ["shelf1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 22, x: 395, y: 465, supports: ["shelf1"] },
 
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 22, x: 545, y: 465, supports: ["shelf2"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 22, x: 545, y: 465, supports: ["shelf2"] },
     { key: "ik", name: "Ik", color: 16740518, face: 22, x: 595, y: 465, supports: ["shelf2"] },
 
     { key: "biku", name: "Biku Pal", color: 7064575, face: 22, x: 745, y: 465, supports: ["shelf3"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 22, x: 795, y: 465, supports: ["shelf3"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 22, x: 795, y: 465, supports: ["shelf3"] },
 
     { key: "ik", name: "Ik", color: 16740518, face: 22, x: 395, y: 385, supports: ["shelf4"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 22, x: 445, y: 385, supports: ["shelf4"] },
 
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 22, x: 645, y: 385, supports: ["shelf5"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 22, x: 645, y: 385, supports: ["shelf5"] },
     { key: "ik", name: "Ik", color: 16740518, face: 22, x: 695, y: 385, supports: ["shelf5"] },
 
     { key: "biku", name: "Biku Pal", color: 7064575, face: 22, x: 495, y: 305, supports: ["shelf6"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 22, x: 545, y: 305, supports: ["shelf6"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 22, x: 545, y: 305, supports: ["shelf6"] },
 
     { key: "ik", name: "Ik", color: 16740518, face: 22, x: 595, y: 305, supports: ["shelf7"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 22, x: 645, y: 305, supports: ["shelf7"] },
 
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 22, x: 445, y: 225, supports: ["shelf8"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 22, x: 445, y: 225, supports: ["shelf8"] },
     { key: "ik", name: "Ik", color: 16740518, face: 22, x: 495, y: 225, supports: ["shelf8"] },
 
     { key: "biku", name: "Biku Pal", color: 7064575, face: 22, x: 695, y: 225, supports: ["shelf9"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 22, x: 745, y: 225, supports: ["shelf9"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 22, x: 745, y: 225, supports: ["shelf9"] },
 
     { key: "ik", name: "Ik", color: 16740518, face: 22, x: 595, y: 145, supports: ["shelf10"] }
   ],
@@ -1404,28 +1404,28 @@ LEVELS[15] = {
   targets: [
     { key: "ik", name: "Ik", color: 16740518, face: 22, x: 345, y: 465, supports: ["leftShelf1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 22, x: 395, y: 465, supports: ["leftShelf1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 22, x: 445, y: 465, supports: ["leftShelf1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 22, x: 445, y: 465, supports: ["leftShelf1"] },
 
     { key: "ik", name: "Ik", color: 16740518, face: 22, x: 755, y: 465, supports: ["rightShelf1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 22, x: 805, y: 465, supports: ["rightShelf1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 22, x: 855, y: 465, supports: ["rightShelf1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 22, x: 855, y: 465, supports: ["rightShelf1"] },
 
     { key: "ik", name: "Ik", color: 16740518, face: 22, x: 395, y: 375, supports: ["leftShelf2"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 22, x: 445, y: 375, supports: ["leftShelf2"] },
 
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 22, x: 755, y: 375, supports: ["rightShelf2"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 22, x: 755, y: 375, supports: ["rightShelf2"] },
     { key: "ik", name: "Ik", color: 16740518, face: 22, x: 805, y: 375, supports: ["rightShelf2"] },
 
     { key: "biku", name: "Biku Pal", color: 7064575, face: 22, x: 495, y: 285, supports: ["centerShelf1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 22, x: 545, y: 285, supports: ["centerShelf1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 22, x: 545, y: 285, supports: ["centerShelf1"] },
     { key: "ik", name: "Ik", color: 16740518, face: 22, x: 595, y: 285, supports: ["centerShelf1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 22, x: 645, y: 285, supports: ["centerShelf1"] },
 
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 22, x: 545, y: 195, supports: ["centerShelf2"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 22, x: 545, y: 195, supports: ["centerShelf2"] },
     { key: "ik", name: "Ik", color: 16740518, face: 22, x: 595, y: 195, supports: ["centerShelf2"] },
 
     { key: "biku", name: "Biku Pal", color: 7064575, face: 22, x: 495, y: 105, supports: ["topShelf"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 22, x: 545, y: 105, supports: ["topShelf"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 22, x: 545, y: 105, supports: ["topShelf"] },
     { key: "ik", name: "Ik", color: 16740518, face: 22, x: 595, y: 105, supports: ["topShelf"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 22, x: 645, y: 105, supports: ["topShelf"] }
   ],
@@ -1480,36 +1480,36 @@ LEVELS[16] = {
     // Left tower
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 325, y: 465, supports: ["leftShelf1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 375, y: 465, supports: ["leftShelf1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 425, y: 465, supports: ["leftShelf1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 425, y: 465, supports: ["leftShelf1"] },
 
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 375, y: 375, supports: ["leftShelf2"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 425, y: 375, supports: ["leftShelf2"] },
 
     // Middle tower
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 555, y: 465, supports: ["middleShelf1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 555, y: 465, supports: ["middleShelf1"] },
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 605, y: 465, supports: ["middleShelf1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 655, y: 465, supports: ["middleShelf1"] },
 
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 580, y: 375, supports: ["middleShelf2"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 580, y: 375, supports: ["middleShelf2"] },
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 630, y: 375, supports: ["middleShelf2"] },
 
     // Right tower
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 785, y: 465, supports: ["rightShelf1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 835, y: 465, supports: ["rightShelf1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 835, y: 465, supports: ["rightShelf1"] },
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 885, y: 465, supports: ["rightShelf1"] },
 
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 835, y: 375, supports: ["rightShelf2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 885, y: 375, supports: ["rightShelf2"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 885, y: 375, supports: ["rightShelf2"] },
 
     // Upper connecting structure
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 455, y: 275, supports: ["upperShelf1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 505, y: 275, supports: ["upperShelf1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 555, y: 275, supports: ["upperShelf1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 555, y: 275, supports: ["upperShelf1"] },
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 655, y: 275, supports: ["upperShelf2"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 705, y: 275, supports: ["upperShelf2"] },
 
     // Crown
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 555, y: 165, supports: ["crownShelf"] }
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 555, y: 165, supports: ["crownShelf"] }
   ],
 
   blocks: [
@@ -1561,35 +1561,35 @@ LEVELS[17] = {
     // Left tower
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 325, y: 465, supports: ["leftShelf1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 375, y: 465, supports: ["leftShelf1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 425, y: 465, supports: ["leftShelf1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 425, y: 465, supports: ["leftShelf1"] },
 
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 375, y: 375, supports: ["leftShelf2"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 425, y: 375, supports: ["leftShelf2"] },
 
     // Central gate
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 515, y: 465, supports: ["gateShelf1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 515, y: 465, supports: ["gateShelf1"] },
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 565, y: 465, supports: ["gateShelf1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 615, y: 465, supports: ["gateShelf1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 665, y: 465, supports: ["gateShelf1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 665, y: 465, supports: ["gateShelf1"] },
 
     // Right tower
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 755, y: 465, supports: ["rightShelf1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 805, y: 465, supports: ["rightShelf1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 855, y: 465, supports: ["rightShelf1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 855, y: 465, supports: ["rightShelf1"] },
 
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 805, y: 375, supports: ["rightShelf2"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 855, y: 375, supports: ["rightShelf2"] },
 
     // Upper battlements
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 425, y: 275, supports: ["upperShelf1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 425, y: 275, supports: ["upperShelf1"] },
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 475, y: 275, supports: ["upperShelf1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 525, y: 275, supports: ["upperShelf1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 675, y: 275, supports: ["upperShelf2"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 675, y: 275, supports: ["upperShelf2"] },
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 725, y: 275, supports: ["upperShelf2"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 775, y: 275, supports: ["upperShelf2"] },
 
     // Crown
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 555, y: 165, supports: ["crownShelf"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 555, y: 165, supports: ["crownShelf"] },
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 605, y: 165, supports: ["crownShelf"] }
   ],
 
@@ -1640,37 +1640,37 @@ LEVELS[18] = {
     // Left lower platform
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 325, y: 465, supports: ["leftShelf1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 375, y: 465, supports: ["leftShelf1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 425, y: 465, supports: ["leftShelf1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 425, y: 465, supports: ["leftShelf1"] },
 
     // Right lower platform
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 775, y: 465, supports: ["rightShelf1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 825, y: 465, supports: ["rightShelf1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 875, y: 465, supports: ["rightShelf1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 875, y: 465, supports: ["rightShelf1"] },
 
     // Center lower platform
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 525, y: 465, supports: ["centerShelf1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 575, y: 465, supports: ["centerShelf1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 625, y: 465, supports: ["centerShelf1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 625, y: 465, supports: ["centerShelf1"] },
 
     // Side middle platforms
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 375, y: 365, supports: ["leftShelf2"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 425, y: 365, supports: ["leftShelf2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 825, y: 365, supports: ["rightShelf2"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 825, y: 365, supports: ["rightShelf2"] },
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 875, y: 365, supports: ["rightShelf2"] },
 
     // Center middle platform
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 525, y: 355, supports: ["centerShelf2"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 575, y: 355, supports: ["centerShelf2"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 575, y: 355, supports: ["centerShelf2"] },
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 625, y: 355, supports: ["centerShelf2"] },
 
     // Upper left and right
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 425, y: 255, supports: ["upperShelf1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 475, y: 255, supports: ["upperShelf1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 475, y: 255, supports: ["upperShelf1"] },
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 725, y: 255, supports: ["upperShelf2"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 775, y: 255, supports: ["upperShelf2"] },
 
     // Top crown
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 525, y: 155, supports: ["crownShelf"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 525, y: 155, supports: ["crownShelf"] },
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 575, y: 155, supports: ["crownShelf"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 625, y: 155, supports: ["crownShelf"] }
   ],
@@ -1731,40 +1731,40 @@ LEVELS[19] = {
     // Left fortress
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 305, y: 465, supports: ["leftShelf1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 355, y: 465, supports: ["leftShelf1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 405, y: 465, supports: ["leftShelf1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 405, y: 465, supports: ["leftShelf1"] },
 
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 355, y: 365, supports: ["leftShelf2"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 405, y: 365, supports: ["leftShelf2"] },
 
     // Right fortress
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 795, y: 465, supports: ["rightShelf1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 795, y: 465, supports: ["rightShelf1"] },
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 845, y: 465, supports: ["rightShelf1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 895, y: 465, supports: ["rightShelf1"] },
 
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 795, y: 365, supports: ["rightShelf2"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 795, y: 365, supports: ["rightShelf2"] },
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 845, y: 365, supports: ["rightShelf2"] },
 
     // Central lower fortress
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 505, y: 465, supports: ["centerShelf1"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 555, y: 465, supports: ["centerShelf1"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 555, y: 465, supports: ["centerShelf1"] },
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 605, y: 465, supports: ["centerShelf1"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 655, y: 465, supports: ["centerShelf1"] },
 
     // Middle tower
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 505, y: 285, supports: ["middleShelf"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 505, y: 285, supports: ["middleShelf"] },
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 555, y: 285, supports: ["middleShelf"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 605, y: 285, supports: ["middleShelf"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 655, y: 285, supports: ["middleShelf"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 655, y: 285, supports: ["middleShelf"] },
 
     // Upper side platforms
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 405, y: 195, supports: ["upperLeftShelf"] },
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 455, y: 195, supports: ["upperLeftShelf"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 745, y: 195, supports: ["upperRightShelf"] },
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 745, y: 195, supports: ["upperRightShelf"] },
     { key: "ik", name: "Ik", color: 16740518, face: 21, x: 795, y: 195, supports: ["upperRightShelf"] },
 
     // Final boss crown
     { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 505, y: 105, supports: ["bossShelf"] },
-    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 555, y: 105, supports: ["bossShelf"] }
+    { key: "vikash", name: "Vikash Babu", color: 16765503, face: 21, x: 555, y: 105, supports: ["bossShelf"] }
   ],
 
   blocks: [
@@ -1823,13 +1823,100 @@ LEVELS[19] = {
   }
 }
 
-const LEVELS = [{"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}];
+const LEVELS = [{"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Babu", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}];
 /* ------------------------------------------------------------------
  * Game scene
  * ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------
+ * Gameplay view size.
+ * The level designs live in a 900x640 area. During gameplay we make the
+ * canvas match the shape of the screen (wider on laptops/phones) so the
+ * mountain background fills everything and no empty bars are left.
+ * Level coordinates are never changed or moved.
+ * ------------------------------------------------------------------ */
+function computeGameplayView(viewportWidth, viewportHeight) {
+  const baseW = 1000; // wide enough to show every level (the widest reaches x=940)
+  const baseH = 640;
+  const vw = viewportWidth > 0 ? viewportWidth : baseW;
+  const vh = viewportHeight > 0 ? viewportHeight : baseH;
+  const aspect = Math.min(2.8, Math.max(1, vw / vh));
+  let width = baseW;
+  let height = baseH;
+  if (aspect > baseW / baseH) {
+    width = Math.round(baseH * aspect);
+  } else {
+    height = Math.round(baseW / aspect);
+  }
+  return { width: width + (width % 2), height: height + (height % 2) };
+}
+
 class GameScene extends Phaser.Scene {
   constructor() {
     super('GameScene');
+  }
+
+  // Match the canvas to the screen shape and keep the 900x640 play area centered.
+  applyGameplayView() {
+    const size = computeGameplayView(window.innerWidth, window.innerHeight);
+    if (this.scale.width !== size.width || this.scale.height !== size.height) {
+      this.scale.setGameSize(size.width, size.height);
+    }
+    this.viewW = size.width;
+    this.viewH = size.height;
+    this.viewLeft = 450 - size.width / 2;
+    this.viewRight = 450 + size.width / 2;
+    this.viewTop = 320 - size.height / 2;
+    this.viewBottom = 320 + size.height / 2;
+    const cam = this.cameras.main;
+    cam.setSize(size.width, size.height);
+    cam.centerOn(450, 320);
+  }
+
+  // Mountain picture covers the whole visible area (never leaves empty bars).
+  fitBackground() {
+    const bg = this.bgImage;
+    if (!bg || !bg.width || !bg.height) {
+      return;
+    }
+    // Same vertical size as the original 640-high background, so the picture's
+    // ground stays lined up with the game's ground. Only the width grows.
+    const scaleY = 640 / bg.height;
+    const scaleX = Math.max(scaleY, this.viewW / bg.width);
+    bg.setScale(scaleX, scaleY);
+    bg.setPosition(450, 320);
+    // On tall screens (tablets / 4:3) mirror the picture above and below to fill the extra strip.
+    const tall = this.viewH > 640;
+    (this.bgExtras || []).forEach((extra, index) => {
+      extra.setVisible(tall);
+      extra.setScale(scaleX, scaleY);
+      extra.setPosition(450, 320 + (index === 0 ? -640 : 640));
+    });
+  }
+
+  // Keep HUD and buttons on the edges of the visible screen.
+  layoutViewObjects() {
+    this.fitBackground();
+    if (this.titleText) { this.titleText.setPosition(450, this.viewTop + 20); }
+    if (this.scoreText) { this.scoreText.setPosition(this.viewLeft + 20, this.viewTop + 20); }
+    if (this.shotsText) { this.shotsText.setPosition(this.viewLeft + 20, this.viewTop + 56); }
+    if (this.soundToggle) { this.soundToggle.setPosition(this.viewRight - 102, this.viewTop + 40); }
+    if (this.menuBtn) { this.menuBtn.setPosition(this.viewLeft + 102, this.viewBottom - 40); }
+    if (this.resetControl) { this.resetControl.setPosition(this.viewRight - 102, this.viewBottom - 40); }
+    const overlay = this.victoryElements && this.victoryElements[0];
+    if (overlay && overlay.setSize) { overlay.setSize(this.viewW, this.viewH); }
+  }
+
+  // Put the canvas back to the normal 900x640 size for the menus.
+  releaseGameplayView() {
+    clearTimeout(this.viewResizeTimer);
+    if (this.onViewResize) {
+      window.removeEventListener('resize', this.onViewResize);
+      window.removeEventListener('orientationchange', this.onViewResize);
+      this.onViewResize = null;
+    }
+    if (this.scale.width !== 900 || this.scale.height !== 640) {
+      this.scale.setGameSize(900, 640);
+    }
   }
 
   create(data) {
@@ -1856,9 +1943,28 @@ class GameScene extends Phaser.Scene {
     this.particles = [];
     GameAudio.resetRound();
 
+    // Fit the canvas to the screen shape (Phaser FIT scales it to the window).
+    // The old extra camera zoom was removed: it scaled the game a second time.
+    this.applyGameplayView();
+    this.cameras.main.setBackgroundColor('#16213e');
+    this.onViewResize = () => {
+      clearTimeout(this.viewResizeTimer);
+      this.viewResizeTimer = setTimeout(() => {
+        if (this.sys && this.sys.isActive()) {
+          this.applyGameplayView();
+          this.layoutViewObjects();
+        }
+      }, 120);
+    };
+    window.addEventListener('resize', this.onViewResize);
+    window.addEventListener('orientationchange', this.onViewResize);
+    this.events.once('shutdown', () => this.releaseGameplayView());
+
     const bg = this.add.image(450, 320, 'mountain');
-    bg.setDisplaySize(900, 640);
     bg.setDepth(-10);
+    this.bgImage = bg;
+    this.bgExtras = [0, 1].map(() => this.add.image(450, 320, 'mountain').setDepth(-10).setFlipY(true).setVisible(false));
+    this.fitBackground();
     const background = this.add.graphics();
     background.setAlpha(0);
     background.fillStyle(0x4aa8e0, 1);
@@ -1902,7 +2008,7 @@ class GameScene extends Phaser.Scene {
     clouds.fillEllipse(235, 76, 110, 38);
     clouds.fillEllipse(600, 70, 130, 40);
 
-    this.add.text(450, 20, 'Level ' + this.level + ' — Knock every target down!', {
+    this.titleText = this.add.text(450, this.viewTop + 20, 'Level ' + this.level + ' — Knock every target down!', {
       fontFamily: 'Arial, sans-serif',
       fontSize: '26px',
       color: '#ffffff',
@@ -1911,7 +2017,7 @@ class GameScene extends Phaser.Scene {
       strokeThickness: 5
     }).setOrigin(0.5, 0);
 
-    this.scoreText = this.add.text(20, 20, 'Score: 0', {
+    this.scoreText = this.add.text(this.viewLeft + 20, this.viewTop + 20, 'Score: 0', {
       fontFamily: 'Arial, sans-serif',
       fontSize: '22px',
       color: '#ffd700',
@@ -1920,7 +2026,7 @@ class GameScene extends Phaser.Scene {
       padding: { x: 12, y: 6 }
     }).setOrigin(0, 0).setDepth(10);
 
-    this.shotsText = this.add.text(20, 56, 'Shots: ' + this.shotsLeft, {
+    this.shotsText = this.add.text(this.viewLeft + 20, this.viewTop + 56, 'Shots: ' + this.shotsLeft, {
       fontFamily: 'Arial, sans-serif',
       fontSize: '22px',
       color: '#6bcbff',
@@ -1929,7 +2035,7 @@ class GameScene extends Phaser.Scene {
       padding: { x: 12, y: 6 }
     }).setOrigin(0, 0).setDepth(10);
 
-    this.soundToggle = createPremiumButton(this, 820, 40, GameAudio.enabled ? 'Sound: ON' : 'Sound: OFF', () => {
+    this.soundToggle = createPremiumButton(this, this.viewRight - 102, this.viewTop + 40, GameAudio.enabled ? 'Sound: ON' : 'Sound: OFF', () => {
       GameAudio.enabled = !GameAudio.enabled;
       if (!GameAudio.enabled) GameAudio.stopMusic(); else { GameAudio.ensure(true); GameAudio.startMusic(); }
       this.soundToggle.list[1].setText(GameAudio.enabled ? 'Sound: ON' : 'Sound: OFF');
@@ -2056,7 +2162,8 @@ class GameScene extends Phaser.Scene {
       }).setOrigin(0.5);
     } else {
       this.player = this.add.image(this.playerHome.x, this.playerHome.y, faceKey).setDepth(5);
-      this.player.setInteractive(new Phaser.Geom.Circle(this.playerRadius, this.playerRadius, this.playerRadius), Phaser.Geom.Circle.Contains);
+      // Touch area is bigger than the picture so it is easy to grab on a phone.
+      this.player.setInteractive(new Phaser.Geom.Circle(this.playerRadius, this.playerRadius, this.playerRadius * 2.4), Phaser.Geom.Circle.Contains);
       this.input.setDraggable(this.player);
       this.playerLabel = this.add.text(this.playerHome.x, this.playerHome.y + 42, 'Kaif', {
         fontFamily: 'Arial, sans-serif',
@@ -2125,8 +2232,8 @@ class GameScene extends Phaser.Scene {
       this.updateSlingVisuals();
     }
 
-    const menuBtn = createPremiumButton(this, 70, 600, 'Menu', () => this.scene.start('TitleScene'));
-    this.resetControl = createPremiumButton(this, 830, 600, 'Restart', () => this.restartLevel());
+    this.menuBtn = createPremiumButton(this, this.viewLeft + 102, this.viewBottom - 40, 'Menu', () => this.scene.start('TitleScene'));
+    this.resetControl = createPremiumButton(this, this.viewRight - 102, this.viewBottom - 40, 'Restart', () => this.restartLevel());
     this.updateStatus();
     if (this.input.keyboard) {
       this.input.keyboard.on('keydown-R', () => {
@@ -2292,7 +2399,7 @@ class GameScene extends Phaser.Scene {
     const isFinal = this.level >= 20;
 
     // Dark overlay that blocks input to the game
-    const overlay = this.add.rectangle(cx, cy, 900, 640, 0x000000, 0.75).setDepth(30);
+    const overlay = this.add.rectangle(cx, cy, this.viewW || 900, this.viewH || 640, 0x000000, 0.75).setDepth(30);
     overlay.setInteractive();
 
     // Poster card background
@@ -2832,10 +2939,9 @@ const game = new Phaser.Game({
     // Landscape-orientation-prefering responsive scaling:
     // min/max width/height let the game scale down on mobile
     // while preserving the 900×640 aspect ratio.
+    // Removed maxWidth/maxHeight caps so the game can use more viewport space on larger screens.
     minWidth: 480,
-    minHeight: 270,
-    maxWidth: 900,
-    maxHeight: 640
+    minHeight: 270
   },
   render: {
     antialias: true, // smoother lines
