@@ -38,7 +38,7 @@ class BootScene extends Phaser.Scene {
     this.load.image('kaif', 'kaif.png');
     this.load.image('ik', 'ik .png');
     this.load.image('biku', 'biku pal.png');
-    this.load.image('vikash', 'Vikash Babu.png');
+    this.load.image('vikash', 'vikash rangdaar.png');
     this.load.image('group', 'new group.png');
     this.load.image('mountain', 'assets/mountain.jpg');
   }
