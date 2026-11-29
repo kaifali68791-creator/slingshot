@@ -15,6 +15,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   overflow: hidden; /* keep the canvas full screen */
+  touch-action: none; /* prevent pull-to-refresh and accidental scroll */
 }
 
 body {
@@ -22,6 +23,7 @@ body {
   background: radial-gradient(1200px 800px at 50% 30%, #1f3a6e 0%, #16213e 60%, #0b1426 100%);
   color: #ffffff;
   -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none; /* prevent bounce/scroll chaining on mobile */
 }
 
 /* ---- Phaser canvas parent (full viewport) ---- */
@@ -33,11 +35,23 @@ body {
   height: 100dvh;
   overflow: hidden;
   background: linear-gradient(180deg, #16213e 0%, #1a1a2e 50%, #0f3460 100%);
+  touch-action: none;
 }
 
 #game-container canvas {
   display: block;
   touch-action: none;
+  max-width: 100vw;
+  max-height: 100vh;
+}
+
+/* Mobile: ensure canvas scales down properly on small screens */
+@media (max-width: 900px) {
+  #game-container canvas {
+    width: 100vw !important;
+    height: auto !important;
+    max-height: 100vh !important;
+  }
 }
 
 /* ---- Loading screen (dark, colorful, cartoon) ---- */

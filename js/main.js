@@ -8,6 +8,8 @@
  * NO gameplay, physics, levels, or sound yet.
  */
 
+function vibrate(ms){ if (navigator && typeof navigator.vibrate==='function') { try { navigator.vibrate(ms); } catch(e){} } }
+
 /* ------------------------------------------------------------------
  * Step 1 — Error handling: check that Phaser actually loaded.
  * The CDN script creates a global `Phaser` object.
@@ -38,19 +40,19 @@ class BootScene extends Phaser.Scene {
     this.load.image('biku', 'biku pal.png');
     this.load.image('vikash', 'vikash rangdaar.png');
     this.load.image('group', 'new group.png');
+    this.load.image('mountain', 'assets/mountain.jpg');
   }
 
   create() {
     const msg = document.getElementById('ready-message');
-    msg.innerHTML = '<span class="ready-icon">🚀</span> Game engine ready!';
-    msg.classList.remove('hidden');
-
+    if (msg) {
+      msg.classList.add('hidden');
+    }
     const loading = document.getElementById('loading-screen');
-    loading.style.display = 'none';
-
-    this.time.delayedCall(1200, () => {
-      this.scene.start('TitleScene');
-    });
+    if (loading) {
+      loading.style.display = 'none';
+    }
+    this.scene.start('TitleScene');
   }
 }
 
@@ -182,7 +184,7 @@ function photoFace(scene, key, x, y, diameter, ring) {
   photo.setMask(cutter.createGeometryMask());
 
   const outline = scene.add.graphics();
-  outline.lineStyle(5, ring === undefined ? 0xffffff : ring, 1);
+  outline.lineStyle(3, ring === undefined ? 0xffffff : ring, 1);
   outline.strokeCircle(x, y, diameter / 2);
   return photo;
 }
@@ -256,14 +258,72 @@ function makeCircularFaceTexture(scene, key, diameter) {
   return faceKey;
 }
 
-/* ------------------------------------------------------------------
- * Title scene — shows the group photo and starts Level 1.
- * ------------------------------------------------------------------ */
-class TitleScene extends Phaser.Scene {
-  constructor() {
-    super('TitleScene');
+const Progress = {
+  key: 'slingshot_progress',
+  load() {
+    try { return JSON.parse(localStorage.getItem(this.key)) || { unlocked: 1, completed: {}, scores: {}, stars: {} }; }
+    catch (e) { return { unlocked: 1, completed: {}, scores: {}, stars: {} }; }
+  },
+  save(data) { localStorage.setItem(this.key, JSON.stringify(data)); },
+  complete(level, score) {
+    const d = this.load();
+    d.completed[level] = true;
+    d.scores[level] = Math.max(d.scores[level] || 0, score);
+    if (level + 1 > d.unlocked) d.unlocked = level + 1;
+    if (d.unlocked > 20) d.unlocked = 20;
+    this.save(d);
   }
+};
 
+class LevelSelectScene extends Phaser.Scene {
+  constructor() { super('LevelSelectScene'); }
+  create() {
+    this.cameras.main.setBackgroundColor('#123a6d');
+    this.add.text(450, 60, 'LEVEL SELECT', { fontFamily:'Arial', fontSize:'44px', color:'#fff', fontStyle:'bold', stroke:'#10233f', strokeThickness:6 }).setOrigin(0.5);
+    const data = Progress.load();
+    const back = createPremiumButton(this, 80, 40, '< Menu', () => this.scene.start('TitleScene'));
+    const cols = 5;
+    for (let i=1;i<=20;i++){
+      const r = Math.floor((i-1)/cols);
+      const c = (i-1)%cols;
+      const x = 150 + c*150;
+      const y = 130 + r*90;
+      const unlocked = i <= data.unlocked;
+      const completed = data.completed[i];
+      const color = completed ? 0x4caf50 : (unlocked ? 0x2196f3 : 0x555555);
+      const box = this.add.rectangle(x,y,110,80,color).setStrokeStyle(4,0x10233f);
+      this.add.text(x,y,String(i), {fontFamily:'Arial',fontSize:'32px',color:'#fff',fontStyle:'bold'}).setOrigin(0.5);
+      if (!unlocked) this.add.text(x,y+20,'🔒',{fontSize:'18px'}).setOrigin(0.5);
+      if (completed) this.add.text(x,y+20,'✓',{fontSize:'18px',color:'#fff'}).setOrigin(0.5);
+      if (unlocked) {
+        box.setInteractive({useHandCursor:true});
+        box.on('pointerdown', () => { GameAudio.ensure(true); GameAudio.startMusic(); this.scene.start('GameScene',{level:i}); });
+      }
+    }
+  }
+}
+function createPremiumButton(scene, x, y, label, onClick) {
+  const container = scene.add.container(x, y);
+  const g = scene.add.graphics();
+  g.fillStyle(0x1e6e3c, 1);
+  g.fillRoundedRect(-90, -24, 180, 48, 14);
+  g.fillStyle(0x2e9e5f, 1);
+  g.fillRoundedRect(-90, -24, 180, 24, 14);
+  g.lineStyle(3, 0xffffff, 0.9);
+  g.strokeRoundedRect(-90, -24, 180, 48, 14);
+  const text = scene.add.text(0, 0, label, { fontFamily:'Arial', fontSize:'20px', color:'#fff', fontStyle:'bold' }).setOrigin(0.5);
+  container.add([g, text]);
+  container.setSize(180, 48);
+  container.setInteractive({ useHandCursor: true });
+  container.on('pointerover', () => container.setScale(1.05));
+  container.on('pointerout', () => container.setScale(1));
+  container.on('pointerdown', () => { container.setScale(0.95); if (onClick) onClick(); });
+  container.on('pointerup', () => container.setScale(1.05));
+  return container;
+}
+
+class TitleScene extends Phaser.Scene {
+  constructor() { super('TitleScene'); }
   create() {
     GameAudio.stopMusic();
     GameAudio.resetRound();
@@ -320,35 +380,6 @@ class TitleScene extends Phaser.Scene {
       groupPhoto.setDepth(3);
     }
 
-    this.playButton = this.add.container(450, 545).setDepth(3);
-    const buttonBack = this.add.graphics();
-    buttonBack.fillStyle(0x000000, 0.25);
-    buttonBack.fillRoundedRect(-124, -30, 248, 72, 36);
-    buttonBack.fillStyle(0xff6b6b, 1);
-    buttonBack.fillRoundedRect(-130, -36, 260, 72, 36);
-    buttonBack.fillStyle(0xff8b8b, 1);
-    buttonBack.fillRoundedRect(-130, -36, 260, 30, 18);
-    buttonBack.lineStyle(5, 0xffffff, 1);
-    buttonBack.strokeRoundedRect(-130, -36, 260, 72, 36);
-    const buttonText = this.add.text(0, 0, '▶ PLAY', {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: '34px',
-      color: '#ffffff',
-      fontStyle: 'bold'
-    }).setOrigin(0.5);
-    this.playButton.add([buttonBack, buttonText]);
-    this.playButton.setSize(260, 72);
-    this.playButton.setInteractive({ useHandCursor: true });
-
-    this.add.text(450, 604, 'Tap PLAY, then drag Kaif to launch', {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: '18px',
-      color: '#ffffff',
-      fontStyle: 'bold',
-      stroke: '#10233f',
-      strokeThickness: 4
-    }).setOrigin(0.5);
-
     const beginGame = () => {
       if (this.startingGame) {
         return;
@@ -356,10 +387,66 @@ class TitleScene extends Phaser.Scene {
       this.startingGame = true;
       GameAudio.ensure(true);
       GameAudio.startMusic();
-      this.scene.start('GameScene', { level: 1 });
+      this.scene.start('LevelSelectScene');
     };
     this.startingGame = false;
     this.playPulse = 0;
+
+    this.playButton = createPremiumButton(this, 450, 545, 'PLAY', beginGame);
+
+    // A GAME BY KAIF premium badge
+    const badgeContainer = this.add.container(450, 612).setDepth(4);
+    badgeContainer.setScale(0.7);
+
+    // Outer neon glow
+    const badgeGlow = this.add.graphics();
+    badgeGlow.fillStyle(0xffd700, 0.12);
+    badgeGlow.fillRoundedRect(-116, -31, 232, 62, 18);
+
+    // Dark transparent rounded background
+    const badgeBg = this.add.graphics();
+    badgeBg.fillStyle(0x000000, 0.82);
+    badgeBg.fillRoundedRect(-110, -26, 220, 52, 14);
+    badgeBg.lineStyle(3, 0xffd700, 0.95);
+    badgeBg.strokeRoundedRect(-110, -26, 220, 52, 14);
+
+    // Inner subtle highlight border
+    badgeBg.lineStyle(1, 0xffffff, 0.3);
+    badgeBg.strokeRoundedRect(-104, -20, 208, 40, 12);
+
+    // "A GAME BY" small text
+    const gameByText = this.add.text(0, -9, 'A GAME BY', {
+      fontFamily: 'Arial, sans-serif',
+      fontSize: '13px',
+      color: '#ffffff',
+      fontStyle: 'bold'
+    }).setOrigin(0.5);
+
+    // "KAIF" large bold text
+    const kaifText = this.add.text(0, 7, 'KAIF', {
+      fontFamily: 'Arial, sans-serif',
+      fontSize: '26px',
+      color: '#ffd700',
+      fontStyle: 'bold',
+      stroke: '#10233f',
+      strokeThickness: 3
+    }).setOrigin(0.5);
+
+    badgeContainer.add([badgeGlow, badgeBg, gameByText, kaifText]);
+
+    // Entrance animation: zoom-in with bounce/pop
+    this.tweens.add({
+      targets: badgeContainer,
+      scale: 1,
+      duration: 700,
+      ease: 'Back.Out',
+      delay: 150
+    });
+
+    // Store for continuous gentle pulse
+    this.badgeContainer = badgeContainer;
+    this.badgePulseTime = 0;
+
     this.playButton.on('pointerdown', beginGame);
     this.input.once('pointerdown', (pointer) => {
       if (this.playButton.getBounds().contains(pointer.x, pointer.y)) {
@@ -376,6 +463,11 @@ class TitleScene extends Phaser.Scene {
     if (this.playButton) {
       const pulse = 1 + Math.sin(this.playPulse * 5) * 0.035;
       this.playButton.setScale(pulse);
+    }
+    if (this.badgeContainer) {
+      this.badgePulseTime = (this.badgePulseTime || 0) + delta * 0.0015;
+      const badgePulse = 1 + Math.sin(this.badgePulseTime) * 0.025;
+      this.badgeContainer.setScale(badgePulse);
     }
     if (this.titleDecor) {
       this.titleDecor.clear();
@@ -395,12 +487,1345 @@ class TitleScene extends Phaser.Scene {
         this.titleDecor.fillEllipse(bird.x - 200, 90 + index * 35, 130, 34);
         this.titleDecor.fillEllipse(bird.x - 120, 78 + index * 35, 100, 28);
       });
+  
+// Custom Level 1 - Wooden Fortress
+// Only Level 1 is changed. Other levels remain untouched.
+LEVELS[0] = {
+  shots: 9,
+
+  targets: [
+    {
+      key: "ik",
+      name: "Ik",
+      color: 16740518,
+      face: 62,
+      x: 470,
+      y: 480,
+      supports: ["base1"]
+    },
+    {
+      key: "biku",
+      name: "Biku Pal",
+      color: 7064575,
+      face: 66,
+      x: 640,
+      y: 480,
+      supports: ["base2"]
+    },
+    {
+      key: "vikash",
+      name: "Vikash Rangdaar",
+      color: 16765503,
+      face: 62,
+      x: 810,
+      y: 480,
+      supports: ["base3"]
+    },
+    {
+      key: "ik",
+      name: "Ik",
+      color: 16740518,
+      face: 62,
+      x: 550,
+      y: 380,
+      supports: ["mid1"]
+    },
+    {
+      key: "biku",
+      name: "Biku Pal",
+      color: 7064575,
+      face: 66,
+      x: 730,
+      y: 380,
+      supports: ["mid2"]
     }
+  ],
+
+  blocks: [
+    // Ground platforms
+    { id: "base1", x: 470, y: 526, w: 140, h: 18, color: 12876611, edge: 5977111, hp: 5 },
+    { id: "base2", x: 640, y: 526, w: 140, h: 18, color: 12876611, edge: 5977111, hp: 5 },
+    { id: "base3", x: 810, y: 526, w: 140, h: 18, color: 12876611, edge: 5977111, hp: 5 },
+
+    // Left tower pillars
+    { id: "left1", x: 410, y: 470, w: 18, h: 94, color: 12876611, edge: 5977111, hp: 4 },
+    { id: "left2", x: 530, y: 470, w: 18, h: 94, color: 12876611, edge: 5977111, hp: 4 },
+
+    // Center tower pillars
+    { id: "center1", x: 580, y: 470, w: 18, h: 94, color: 12876611, edge: 5977111, hp: 4 },
+    { id: "center2", x: 700, y: 470, w: 18, h: 94, color: 12876611, edge: 5977111, hp: 4 },
+
+    // Right tower pillars
+    { id: "right1", x: 750, y: 470, w: 18, h: 94, color: 12876611, edge: 5977111, hp: 4 },
+    { id: "right2", x: 870, y: 470, w: 18, h: 94, color: 12876611, edge: 5977111, hp: 4 },
+
+    // Upper platforms
+    { id: "mid1", x: 550, y: 420, w: 150, h: 18, color: 12876611, edge: 5977111, hp: 5 },
+    { id: "mid2", x: 730, y: 420, w: 150, h: 18, color: 12876611, edge: 5977111, hp: 5 },
+
+    // Upper support pillars
+    { id: "top1", x: 500, y: 390, w: 18, h: 42, color: 12876611, edge: 5977111, hp: 4 },
+    { id: "top2", x: 600, y: 390, w: 18, h: 42, color: 12876611, edge: 5977111, hp: 4 },
+    { id: "top3", x: 680, y: 390, w: 18, h: 42, color: 12876611, edge: 5977111, hp: 4 },
+    { id: "top4", x: 780, y: 390, w: 18, h: 42, color: 12876611, edge: 5977111, hp: 4 }
+  ]
+};
+// Custom Level 2 - Hard Stone Castle
+LEVELS[1] = {
+  shots: 8,
+
+  targets: [
+    { key: "ik", name: "Ik", color: 16740518, face: 62, x: 440, y: 480, supports: ["base1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 66, x: 580, y: 480, supports: ["base2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 62, x: 720, y: 480, supports: ["base3"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 62, x: 510, y: 340, supports: ["mid1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 66, x: 650, y: 340, supports: ["mid2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 62, x: 580, y: 210, supports: ["top1"] }
+  ],
+
+  blocks: [
+    { id: "base1", x: 440, y: 526, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 9 },
+    { id: "base2", x: 580, y: 526, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 9 },
+    { id: "base3", x: 720, y: 526, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 9 },
+
+    { id: "left1", x: 380, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 9 },
+    { id: "left2", x: 500, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 9 },
+    { id: "center1", x: 520, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 9 },
+    { id: "center2", x: 640, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 9 },
+    { id: "right1", x: 660, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 9 },
+    { id: "right2", x: 780, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 9 },
+
+    { id: "mid1", x: 510, y: 380, w: 150, h: 20, color: 8421504, edge: 5263440, hp: 9 },
+    { id: "mid2", x: 650, y: 380, w: 150, h: 20, color: 8421504, edge: 5263440, hp: 9 },
+
+    { id: "top1", x: 580, y: 260, w: 180, h: 20, color: 8421504, edge: 5263440, hp: 9 },
+    { id: "tower1", x: 490, y: 300, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 9 },
+    { id: "tower2", x: 670, y: 300, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 9 }
+  ]
+};
+// Custom Level 3 - Mega Stone Fortress
+LEVELS[2] = {
+  shots: 9,
+
+  targets: [
+    { key: "ik", name: "Ik", color: 16740518, face: 62, x: 420, y: 480, supports: ["base1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 66, x: 560, y: 480, supports: ["base2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 62, x: 700, y: 480, supports: ["base3"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 62, x: 490, y: 350, supports: ["mid1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 66, x: 630, y: 350, supports: ["mid2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 62, x: 560, y: 220, supports: ["top1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 66, x: 560, y: 100, supports: ["top2"] }
+  ],
+
+  blocks: [
+    { id: "base1", x: 420, y: 526, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 10 },
+    { id: "base2", x: 560, y: 526, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 10 },
+    { id: "base3", x: 700, y: 526, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 10 },
+
+    { id: "left1", x: 360, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 10 },
+    { id: "left2", x: 480, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 10 },
+    { id: "center1", x: 500, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 10 },
+    { id: "center2", x: 620, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 10 },
+    { id: "right1", x: 640, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 10 },
+    { id: "right2", x: 760, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 10 },
+
+    { id: "mid1", x: 490, y: 390, w: 150, h: 20, color: 8421504, edge: 5263440, hp: 10 },
+    { id: "mid2", x: 630, y: 390, w: 150, h: 20, color: 8421504, edge: 5263440, hp: 10 },
+
+    { id: "top1", x: 560, y: 260, w: 180, h: 20, color: 8421504, edge: 5263440, hp: 10 },
+    { id: "tower1", x: 470, y: 300, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 10 },
+    { id: "tower2", x: 650, y: 300, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 10 },
+
+    { id: "top2", x: 560, y: 140, w: 160, h: 20, color: 8421504, edge: 5263440, hp: 10 },
+    { id: "tower3", x: 480, y: 200, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 10 },
+    { id: "tower4", x: 640, y: 200, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 10 }
+  ]
+};
+// Custom Level 4 - Mini Target Fortress
+LEVELS[3] = {
+  shots: 10,
+
+  targets: [
+    { key: "ik", name: "Ik", color: 16740518, face: 48, x: 420, y: 480, supports: ["base1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 48, x: 560, y: 480, supports: ["base2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 48, x: 700, y: 480, supports: ["base3"] },
+
+    { key: "ik", name: "Ik", color: 16740518, face: 48, x: 450, y: 350, supports: ["mid1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 48, x: 590, y: 350, supports: ["mid2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 48, x: 730, y: 350, supports: ["mid3"] },
+
+    { key: "ik", name: "Ik", color: 16740518, face: 48, x: 510, y: 200, supports: ["top1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 48, x: 670, y: 200, supports: ["top2"] }
+  ],
+
+  blocks: [
+    { id: "base1", x: 420, y: 526, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 10 },
+    { id: "base2", x: 560, y: 526, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 10 },
+    { id: "base3", x: 700, y: 526, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 10 },
+
+    { id: "left1", x: 360, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 10 },
+    { id: "left2", x: 480, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 10 },
+    { id: "center1", x: 500, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 10 },
+    { id: "center2", x: 620, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 10 },
+    { id: "right1", x: 640, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 10 },
+    { id: "right2", x: 760, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 10 },
+
+    { id: "mid1", x: 450, y: 390, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 10 },
+    { id: "mid2", x: 590, y: 390, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 10 },
+    { id: "mid3", x: 730, y: 390, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 10 },
+
+    { id: "tower1", x: 450, y: 300, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 10 },
+    { id: "tower2", x: 590, y: 300, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 10 },
+    { id: "tower3", x: 730, y: 300, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 10 },
+
+    { id: "top1", x: 510, y: 240, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 10 },
+    { id: "top2", x: 670, y: 240, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 10 }
+  ]
+};
+// Custom Level 5 - Triple Tower Challenge
+LEVELS[4] = {
+  shots: 11,
+
+  targets: [
+    // Bottom row - 3 targets
+    { key: "ik", name: "Ik", color: 16740518, face: 42, x: 420, y: 480, supports: ["base1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 42, x: 560, y: 480, supports: ["base2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 42, x: 700, y: 480, supports: ["base3"] },
+
+    // Middle row - 3 targets
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 42, x: 420, y: 350, supports: ["mid1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 42, x: 560, y: 350, supports: ["mid2"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 42, x: 700, y: 350, supports: ["mid3"] },
+
+    // Top row - 3 targets
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 42, x: 420, y: 210, supports: ["top1"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 42, x: 560, y: 210, supports: ["top2"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 42, x: 700, y: 210, supports: ["top3"] }
+  ],
+
+  blocks: [
+    // Bottom platforms
+    { id: "base1", x: 420, y: 526, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 12 },
+    { id: "base2", x: 560, y: 526, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 12 },
+    { id: "base3", x: 700, y: 526, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 12 },
+
+    // Bottom tower supports
+    { id: "wall1", x: 360, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 12 },
+    { id: "wall2", x: 480, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 12 },
+    { id: "wall3", x: 500, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 12 },
+    { id: "wall4", x: 620, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 12 },
+    { id: "wall5", x: 640, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 12 },
+    { id: "wall6", x: 760, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 12 },
+
+    // Middle platforms
+    { id: "mid1", x: 420, y: 390, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 12 },
+    { id: "mid2", x: 560, y: 390, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 12 },
+    { id: "mid3", x: 700, y: 390, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 12 },
+
+    // Middle tower supports
+    { id: "pillar1", x: 360, y: 320, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 12 },
+    { id: "pillar2", x: 480, y: 320, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 12 },
+    { id: "pillar3", x: 500, y: 320, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 12 },
+    { id: "pillar4", x: 620, y: 320, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 12 },
+    { id: "pillar5", x: 640, y: 320, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 12 },
+    { id: "pillar6", x: 760, y: 320, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 12 },
+
+    // Top platforms
+    { id: "top1", x: 420, y: 250, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 12 },
+    { id: "top2", x: 560, y: 250, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 12 },
+    { id: "top3", x: 700, y: 250, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 12 }
+  ]
+};
+// Custom Level 6 - Extreme Tower Challenge
+LEVELS[5] = {
+  shots: 12,
+
+  targets: [
+    { key: "ik", name: "Ik", color: 16740518, face: 38, x: 400, y: 480, supports: ["base1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 38, x: 540, y: 480, supports: ["base2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 38, x: 680, y: 480, supports: ["base3"] },
+
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 38, x: 470, y: 350, supports: ["mid1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 38, x: 610, y: 350, supports: ["mid2"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 38, x: 750, y: 350, supports: ["mid3"] },
+
+    { key: "ik", name: "Ik", color: 16740518, face: 38, x: 470, y: 220, supports: ["top1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 38, x: 610, y: 220, supports: ["top2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 38, x: 750, y: 220, supports: ["top3"] },
+
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 38, x: 610, y: 90, supports: ["crown"] }
+  ],
+
+  blocks: [
+    { id: "base1", x: 400, y: 526, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 13 },
+    { id: "base2", x: 540, y: 526, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 13 },
+    { id: "base3", x: 680, y: 526, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 13 },
+
+    { id: "wall1", x: 340, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 13 },
+    { id: "wall2", x: 460, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 13 },
+    { id: "wall3", x: 480, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 13 },
+    { id: "wall4", x: 600, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 13 },
+    { id: "wall5", x: 620, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 13 },
+    { id: "wall6", x: 740, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 13 },
+
+    { id: "mid1", x: 470, y: 390, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 13 },
+    { id: "mid2", x: 610, y: 390, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 13 },
+    { id: "mid3", x: 750, y: 390, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 13 },
+
+    { id: "top1", x: 470, y: 260, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 13 },
+    { id: "top2", x: 610, y: 260, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 13 },
+    { id: "top3", x: 750, y: 260, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 13 },
+
+    { id: "crown", x: 610, y: 130, w: 180, h: 20, color: 8421504, edge: 5263440, hp: 13 },
+    { id: "pillar1", x: 510, y: 180, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 13 },
+    { id: "pillar2", x: 710, y: 180, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 13 }
+  ]
+};
+// Custom Level 7 - Sky Fortress Challenge
+LEVELS[6] = {
+  shots: 13,
+
+  targets: [
+    { key: "ik", name: "Ik", color: 16740518, face: 34, x: 390, y: 480, supports: ["base1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 34, x: 530, y: 480, supports: ["base2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 34, x: 670, y: 480, supports: ["base3"] },
+
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 34, x: 460, y: 350, supports: ["mid1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 34, x: 600, y: 350, supports: ["mid2"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 34, x: 740, y: 350, supports: ["mid3"] },
+
+    { key: "ik", name: "Ik", color: 16740518, face: 34, x: 460, y: 220, supports: ["top1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 34, x: 600, y: 220, supports: ["top2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 34, x: 740, y: 220, supports: ["top3"] },
+
+    { key: "ik", name: "Ik", color: 16740518, face: 34, x: 530, y: 90, supports: ["crown1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 34, x: 670, y: 90, supports: ["crown2"] }
+  ],
+
+  blocks: [
+    { id: "base1", x: 390, y: 526, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 14 },
+    { id: "base2", x: 530, y: 526, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 14 },
+    { id: "base3", x: 670, y: 526, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 14 },
+
+    { id: "wall1", x: 330, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 14 },
+    { id: "wall2", x: 450, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 14 },
+    { id: "wall3", x: 470, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 14 },
+    { id: "wall4", x: 590, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 14 },
+    { id: "wall5", x: 610, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 14 },
+    { id: "wall6", x: 730, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 14 },
+
+    { id: "mid1", x: 460, y: 390, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 14 },
+    { id: "mid2", x: 600, y: 390, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 14 },
+    { id: "mid3", x: 740, y: 390, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 14 },
+
+    { id: "top1", x: 460, y: 260, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 14 },
+    { id: "top2", x: 600, y: 260, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 14 },
+    { id: "top3", x: 740, y: 260, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 14 },
+
+    { id: "crown1", x: 530, y: 130, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 14 },
+    { id: "crown2", x: 670, y: 130, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 14 },
+
+    { id: "pillar1", x: 470, y: 180, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 14 },
+    { id: "pillar2", x: 590, y: 180, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 14 },
+    { id: "pillar3", x: 610, y: 180, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 14 },
+    { id: "pillar4", x: 730, y: 180, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 14 }
+  ]
+};
+// Custom Level 8 - Mega Fortress Challenge
+LEVELS[7] = {
+  shots: 14,
+
+  targets: [
+    // Bottom row - 3
+    { key: "ik", name: "Ik", color: 16740518, face: 30, x: 390, y: 480, supports: ["base1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 30, x: 530, y: 480, supports: ["base2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 30, x: 670, y: 480, supports: ["base3"] },
+
+    // Second row - 3
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 30, x: 460, y: 350, supports: ["mid1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 30, x: 600, y: 350, supports: ["mid2"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 30, x: 740, y: 350, supports: ["mid3"] },
+
+    // Third row - 3
+    { key: "ik", name: "Ik", color: 16740518, face: 30, x: 460, y: 220, supports: ["top1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 30, x: 600, y: 220, supports: ["top2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 30, x: 740, y: 220, supports: ["top3"] },
+
+    // Top row - 3
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 30, x: 460, y: 90, supports: ["crown1"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 30, x: 600, y: 90, supports: ["crown2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 30, x: 740, y: 90, supports: ["crown3"] }
+  ],
+
+  blocks: [
+    { id: "base1", x: 390, y: 526, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 15 },
+    { id: "base2", x: 530, y: 526, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 15 },
+    { id: "base3", x: 670, y: 526, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 15 },
+
+    { id: "wall1", x: 330, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 15 },
+    { id: "wall2", x: 450, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 15 },
+    { id: "wall3", x: 470, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 15 },
+    { id: "wall4", x: 590, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 15 },
+    { id: "wall5", x: 610, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 15 },
+    { id: "wall6", x: 730, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 15 },
+
+    { id: "mid1", x: 460, y: 390, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 15 },
+    { id: "mid2", x: 600, y: 390, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 15 },
+    { id: "mid3", x: 740, y: 390, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 15 },
+
+    { id: "top1", x: 460, y: 260, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 15 },
+    { id: "top2", x: 600, y: 260, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 15 },
+    { id: "top3", x: 740, y: 260, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 15 },
+
+    { id: "crown1", x: 460, y: 130, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 15 },
+    { id: "crown2", x: 600, y: 130, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 15 },
+    { id: "crown3", x: 740, y: 130, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 15 },
+
+    { id: "pillar1", x: 400, y: 180, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 15 },
+    { id: "pillar2", x: 540, y: 180, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 15 },
+    { id: "pillar3", x: 680, y: 180, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 15 },
+    { id: "pillar4", x: 800, y: 180, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 15 }
+  ]
+};
+// Custom Level 9 - Double Castle Challenge
+LEVELS[8] = {
+  shots: 15,
+
+  targets: [
+    // Bottom row - 4
+    { key: "ik", name: "Ik", color: 16740518, face: 28, x: 380, y: 480, supports: ["base1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 28, x: 500, y: 480, supports: ["base2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 28, x: 620, y: 480, supports: ["base3"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 28, x: 740, y: 480, supports: ["base4"] },
+
+    // Second row - 3
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 28, x: 440, y: 350, supports: ["mid1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 28, x: 560, y: 350, supports: ["mid2"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 28, x: 680, y: 350, supports: ["mid3"] },
+
+    // Third row - 3
+    { key: "ik", name: "Ik", color: 16740518, face: 28, x: 440, y: 220, supports: ["top1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 28, x: 560, y: 220, supports: ["top2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 28, x: 680, y: 220, supports: ["top3"] },
+
+    // Top row - 3
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 28, x: 440, y: 90, supports: ["crown1"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 28, x: 560, y: 90, supports: ["crown2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 28, x: 680, y: 90, supports: ["crown3"] }
+  ],
+
+  blocks: [
+    // Base
+    { id: "base1", x: 380, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 16 },
+    { id: "base2", x: 500, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 16 },
+    { id: "base3", x: 620, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 16 },
+    { id: "base4", x: 740, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 16 },
+
+    // Lower walls
+    { id: "wall1", x: 330, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 16 },
+    { id: "wall2", x: 430, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 16 },
+    { id: "wall3", x: 450, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 16 },
+    { id: "wall4", x: 550, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 16 },
+    { id: "wall5", x: 570, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 16 },
+    { id: "wall6", x: 670, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 16 },
+    { id: "wall7", x: 690, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 16 },
+    { id: "wall8", x: 790, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 16 },
+
+    // Middle platforms
+    { id: "mid1", x: 440, y: 390, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 16 },
+    { id: "mid2", x: 560, y: 390, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 16 },
+    { id: "mid3", x: 680, y: 390, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 16 },
+
+    // Upper platforms
+    { id: "top1", x: 440, y: 260, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 16 },
+    { id: "top2", x: 560, y: 260, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 16 },
+    { id: "top3", x: 680, y: 260, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 16 },
+
+    // Crown platforms
+    { id: "crown1", x: 440, y: 130, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 16 },
+    { id: "crown2", x: 560, y: 130, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 16 },
+    { id: "crown3", x: 680, y: 130, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 16 },
+
+    // Upper pillars
+    { id: "pillar1", x: 400, y: 180, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 16 },
+    { id: "pillar2", x: 520, y: 180, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 16 },
+    { id: "pillar3", x: 640, y: 180, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 16 },
+    { id: "pillar4", x: 760, y: 180, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 16 }
+  ]
+};
+// Custom Level 10 - Ultimate Fortress
+LEVELS[9] = {
+  shots: 16,
+
+  targets: [
+    // Bottom row - 4
+    { key: "ik", name: "Ik", color: 16740518, face: 26, x: 370, y: 480, supports: ["base1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 26, x: 490, y: 480, supports: ["base2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 26, x: 610, y: 480, supports: ["base3"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 26, x: 730, y: 480, supports: ["base4"] },
+
+    // Second row - 4
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 26, x: 430, y: 350, supports: ["mid1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 26, x: 550, y: 350, supports: ["mid2"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 26, x: 670, y: 350, supports: ["mid3"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 26, x: 790, y: 350, supports: ["mid4"] },
+
+    // Third row - 3
+    { key: "ik", name: "Ik", color: 16740518, face: 26, x: 430, y: 220, supports: ["top1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 26, x: 610, y: 220, supports: ["top2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 26, x: 790, y: 220, supports: ["top3"] },
+
+    // Top row - 3
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 26, x: 430, y: 90, supports: ["crown1"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 26, x: 610, y: 90, supports: ["crown2"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 26, x: 790, y: 90, supports: ["crown3"] }
+  ],
+
+  blocks: [
+    // Base platforms
+    { id: "base1", x: 370, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 18 },
+    { id: "base2", x: 490, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 18 },
+    { id: "base3", x: 610, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 18 },
+    { id: "base4", x: 730, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 18 },
+
+    // Bottom walls
+    { id: "wall1", x: 320, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 18 },
+    { id: "wall2", x: 420, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 18 },
+    { id: "wall3", x: 440, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 18 },
+    { id: "wall4", x: 540, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 18 },
+    { id: "wall5", x: 560, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 18 },
+    { id: "wall6", x: 660, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 18 },
+    { id: "wall7", x: 680, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 18 },
+    { id: "wall8", x: 780, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 18 },
+
+    // Middle platforms
+    { id: "mid1", x: 430, y: 390, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 18 },
+    { id: "mid2", x: 550, y: 390, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 18 },
+    { id: "mid3", x: 670, y: 390, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 18 },
+    { id: "mid4", x: 790, y: 390, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 18 },
+
+    // Upper platforms
+    { id: "top1", x: 430, y: 260, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 18 },
+    { id: "top2", x: 610, y: 260, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 18 },
+    { id: "top3", x: 790, y: 260, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 18 },
+
+    // Crown platforms
+    { id: "crown1", x: 430, y: 130, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 18 },
+    { id: "crown2", x: 610, y: 130, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 18 },
+    { id: "crown3", x: 790, y: 130, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 18 },
+
+    // Extra pillars
+    { id: "pillar1", x: 390, y: 180, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 18 },
+    { id: "pillar2", x: 510, y: 180, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 18 },
+    { id: "pillar3", x: 570, y: 180, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 18 },
+    { id: "pillar4", x: 690, y: 180, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 18 },
+    { id: "pillar5", x: 750, y: 180, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 18 }
+  ]
+};
+
+// Custom Level 11 - Twin Tower Trap
+LEVELS[10] = {
+  shots: 17,
+
+  targets: [
+    // Left tower - bottom row (4)
+    { key: "ik", name: "Ik", color: 16740518, face: 26, x: 350, y: 480, supports: ["Lbase1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 26, x: 450, y: 480, supports: ["Lbase2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 26, x: 350, y: 350, supports: ["Lmid1"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 26, x: 450, y: 350, supports: ["Lmid2"] },
+
+    // Right tower - bottom row (4)
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 26, x: 750, y: 480, supports: ["Rbase1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 26, x: 850, y: 480, supports: ["Rbase2"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 26, x: 750, y: 350, supports: ["Rmid1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 26, x: 850, y: 350, supports: ["Rmid2"] },
+
+    // Upper tower targets (4)
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 26, x: 350, y: 220, supports: ["Ltop1"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 26, x: 450, y: 220, supports: ["Ltop2"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 26, x: 750, y: 220, supports: ["Rtop1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 26, x: 850, y: 220, supports: ["Rtop2"] },
+
+    // Bridge targets (3)
+    { key: "ik", name: "Ik", color: 16740518, face: 26, x: 550, y: 350, supports: ["bridge1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 26, x: 610, y: 220, supports: ["bridge2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 26, x: 670, y: 350, supports: ["bridge3"] }
+  ],
+
+  blocks: [
+    // Left tower base
+    { id: "Lbase1", x: 350, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 22 },
+    { id: "Lbase2", x: 450, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 22 },
+    { id: "Lwall1", x: 300, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 22 },
+    { id: "Lwall2", x: 500, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 22 },
+
+    // Left middle platforms
+    { id: "Lmid1", x: 350, y: 390, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 22 },
+    { id: "Lmid2", x: 450, y: 390, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 22 },
+    { id: "Ltop1", x: 350, y: 260, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 22 },
+    { id: "Ltop2", x: 450, y: 260, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 22 },
+
+    // Left upper pillars
+    { id: "Lpillar1", x: 310, y: 180, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 22 },
+    { id: "Lpillar2", x: 490, y: 180, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 22 },
+
+    // Right tower base
+    { id: "Rbase1", x: 750, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 22 },
+    { id: "Rbase2", x: 850, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 22 },
+    { id: "Rwall1", x: 700, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 22 },
+    { id: "Rwall2", x: 900, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 22 },
+
+    // Right middle and upper platforms
+    { id: "Rmid1", x: 750, y: 390, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 22 },
+    { id: "Rmid2", x: 850, y: 390, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 22 },
+    { id: "Rtop1", x: 750, y: 260, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 22 },
+    { id: "Rtop2", x: 850, y: 260, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 22 },
+
+    // Right upper pillars
+    { id: "Rpillar1", x: 710, y: 180, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 22 },
+    { id: "Rpillar2", x: 890, y: 180, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 22 },
+
+    // Connecting bridge - wood
+    { id: "bridge1", x: 550, y: 460, w: 100, h: 16, color: 10053171, edge: 6636321, hp: 12 },
+    { id: "bridge2", x: 610, y: 330, w: 100, h: 16, color: 10053171, edge: 6636321, hp: 12 },
+    { id: "bridge3", x: 670, y: 460, w: 100, h: 16, color: 10053171, edge: 6636321, hp: 12 },
+
+    // Bridge support pillars
+    { id: "bridgeSupport1", x: 550, y: 410, w: 16, h: 100, color: 10053171, edge: 6636321, hp: 12 },
+    { id: "bridgeSupport2", x: 670, y: 410, w: 16, h: 100, color: 10053171, edge: 6636321, hp: 12 }
+  ]
+};
+
+// Custom Level 12 - Mega Pyramid Challenge
+LEVELS[11] = {
+  shots: 18,
+
+  targets: [
+    // Bottom row - 6
+    { key: "ik", name: "Ik", color: 16740518, face: 24, x: 350, y: 480, supports: ["base1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 24, x: 450, y: 480, supports: ["base2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 24, x: 550, y: 480, supports: ["base3"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 24, x: 650, y: 480, supports: ["base4"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 24, x: 750, y: 480, supports: ["base5"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 24, x: 850, y: 480, supports: ["base6"] },
+
+    // Second row - 4
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 24, x: 400, y: 350, supports: ["mid1"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 24, x: 500, y: 350, supports: ["mid2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 24, x: 700, y: 350, supports: ["mid3"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 24, x: 800, y: 350, supports: ["mid4"] },
+
+    // Third row - 3
+    { key: "ik", name: "Ik", color: 16740518, face: 24, x: 450, y: 220, supports: ["top1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 24, x: 600, y: 220, supports: ["top2"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 24, x: 750, y: 220, supports: ["top3"] },
+
+    // Top row - 3
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 24, x: 500, y: 90, supports: ["crown1"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 24, x: 650, y: 90, supports: ["crown2"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 24, x: 600, y: 40, supports: ["crownTop"] }
+  ],
+
+  blocks: [
+    // Base platforms
+    { id: "base1", x: 350, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "base2", x: 450, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "base3", x: 550, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "base4", x: 650, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "base5", x: 750, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "base6", x: 850, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 24 },
+
+    // Outer support walls
+    { id: "wall1", x: 300, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "wall2", x: 900, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 24 },
+
+    // Second row platforms
+    { id: "mid1", x: 400, y: 390, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "mid2", x: 500, y: 390, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "mid3", x: 700, y: 390, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "mid4", x: 800, y: 390, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 24 },
+
+    // Second row support pillars
+    { id: "midWall1", x: 360, y: 330, w: 20, h: 120, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "midWall2", x: 540, y: 330, w: 20, h: 120, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "midWall3", x: 760, y: 330, w: 20, h: 120, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "midWall4", x: 840, y: 330, w: 20, h: 120, color: 8421504, edge: 5263440, hp: 24 },
+
+    // Upper platforms
+    { id: "top1", x: 450, y: 260, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "top2", x: 600, y: 260, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "top3", x: 750, y: 260, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 24 },
+
+    // Upper pillars
+    { id: "topWall1", x: 420, y: 200, w: 20, h: 120, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "topWall2", x: 570, y: 200, w: 20, h: 120, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "topWall3", x: 720, y: 200, w: 20, h: 120, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "topWall4", x: 870, y: 200, w: 20, h: 120, color: 8421504, edge: 5263440, hp: 24 },
+
+    // Crown platforms
+    { id: "crown1", x: 500, y: 130, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "crown2", x: 650, y: 130, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 24 },
+
+    // Top crown support
+    { id: "crownTop", x: 600, y: 60, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 24 }
+  ]
+};
+
+// Custom Level 13 - Hanging Bridge Fortress
+LEVELS[12] = {
+  shots: 19,
+
+  targets: [
+    // Left tower - 5
+    { key: "ik", name: "Ik", color: 16740518, face: 23, x: 350, y: 480, supports: ["Lbase1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 23, x: 450, y: 480, supports: ["Lbase2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 23, x: 350, y: 350, supports: ["Lmid1"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 23, x: 450, y: 350, supports: ["Lmid2"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 23, x: 400, y: 220, supports: ["Ltop"] },
+
+    // Right tower - 5
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 23, x: 750, y: 480, supports: ["Rbase1"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 23, x: 850, y: 480, supports: ["Rbase2"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 23, x: 750, y: 350, supports: ["Rmid1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 23, x: 850, y: 350, supports: ["Rmid2"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 23, x: 800, y: 220, supports: ["Rtop"] },
+
+    // Hanging bridge targets - 4
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 23, x: 520, y: 440, supports: ["bridge1"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 23, x: 610, y: 440, supports: ["bridge2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 23, x: 700, y: 440, supports: ["bridge3"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 23, x: 610, y: 310, supports: ["bridgeTop"] },
+
+    // Upper center tower - 3
+    { key: "ik", name: "Ik", color: 16740518, face: 23, x: 550, y: 180, supports: ["crown1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 23, x: 670, y: 180, supports: ["crown2"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 23, x: 610, y: 90, supports: ["crownTop"] }
+  ],
+
+  blocks: [
+    // Left tower base
+    { id: "Lbase1", x: 350, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 25 },
+    { id: "Lbase2", x: 450, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 25 },
+    { id: "Lwall1", x: 300, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 25 },
+    { id: "Lwall2", x: 500, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 25 },
+
+    { id: "Lmid1", x: 350, y: 390, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 25 },
+    { id: "Lmid2", x: 450, y: 390, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 25 },
+    { id: "Ltop", x: 400, y: 260, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 25 },
+
+    // Right tower base
+    { id: "Rbase1", x: 750, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 25 },
+    { id: "Rbase2", x: 850, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 25 },
+    { id: "Rwall1", x: 700, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 25 },
+    { id: "Rwall2", x: 900, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 25 },
+
+    { id: "Rmid1", x: 750, y: 390, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 25 },
+    { id: "Rmid2", x: 850, y: 390, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 25 },
+    { id: "Rtop", x: 800, y: 260, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 25 },
+
+    // Hanging bridge lower deck
+    { id: "bridge1", x: 520, y: 480, w: 90, h: 16, color: 10053171, edge: 6636321, hp: 14 },
+    { id: "bridge2", x: 610, y: 480, w: 90, h: 16, color: 10053171, edge: 6636321, hp: 14 },
+    { id: "bridge3", x: 700, y: 480, w: 90, h: 16, color: 10053171, edge: 6636321, hp: 14 },
+
+    // Bridge ropes/supports
+    { id: "rope1", x: 540, y: 400, w: 12, h: 90, color: 10053171, edge: 6636321, hp: 14 },
+    { id: "rope2", x: 680, y: 400, w: 12, h: 90, color: 10053171, edge: 6636321, hp: 14 },
+
+    // Upper bridge
+    { id: "bridgeTop", x: 610, y: 350, w: 140, h: 16, color: 10053171, edge: 6636321, hp: 14 },
+
+    // Center tower platforms
+    { id: "crown1", x: 550, y: 220, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 25 },
+    { id: "crown2", x: 670, y: 220, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 25 },
+    { id: "crownTop", x: 610, y: 130, w: 120, h: 20, color: 8421504, edge: 5263440, hp: 25 },
+
+    // Center tower pillars
+    { id: "centerPillar1", x: 530, y: 170, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 25 },
+    { id: "centerPillar2", x: 770, y: 170, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 25 }
+  ]
+};
+
+// Custom Level 14 - Diamond Fortress
+LEVELS[13] = {
+  shots: 20,
+
+  targets: [
+    // Bottom row - 6
+    { key: "ik", name: "Ik", color: 16740518, face: 23, x: 350, y: 480, supports: ["base1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 23, x: 450, y: 480, supports: ["base2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 23, x: 550, y: 480, supports: ["base3"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 23, x: 650, y: 480, supports: ["base4"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 23, x: 750, y: 480, supports: ["base5"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 23, x: 850, y: 480, supports: ["base6"] },
+
+    // Second row - 5
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 23, x: 400, y: 350, supports: ["mid1"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 23, x: 500, y: 350, supports: ["mid2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 23, x: 600, y: 350, supports: ["mid3"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 23, x: 700, y: 350, supports: ["mid4"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 23, x: 800, y: 350, supports: ["mid5"] },
+
+    // Third row - 4
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 23, x: 450, y: 220, supports: ["top1"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 23, x: 550, y: 220, supports: ["top2"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 23, x: 650, y: 220, supports: ["top3"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 23, x: 750, y: 220, supports: ["top4"] },
+
+    // Diamond crown - 3
+    { key: "ik", name: "Ik", color: 16740518, face: 23, x: 500, y: 90, supports: ["crown1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 23, x: 600, y: 90, supports: ["crown2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 23, x: 700, y: 90, supports: ["crown3"] }
+  ],
+
+  blocks: [
+    // Base
+    { id: "base1", x: 350, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 26 },
+    { id: "base2", x: 450, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 26 },
+    { id: "base3", x: 550, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 26 },
+    { id: "base4", x: 650, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 26 },
+    { id: "base5", x: 750, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 26 },
+    { id: "base6", x: 850, y: 526, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 26 },
+
+    // Outer walls
+    { id: "wall1", x: 300, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 26 },
+    { id: "wall2", x: 900, y: 460, w: 20, h: 130, color: 8421504, edge: 5263440, hp: 26 },
+
+    // Middle platforms
+    { id: "mid1", x: 400, y: 390, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 26 },
+    { id: "mid2", x: 500, y: 390, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 26 },
+    { id: "mid3", x: 600, y: 390, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 26 },
+    { id: "mid4", x: 700, y: 390, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 26 },
+    { id: "mid5", x: 800, y: 390, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 26 },
+
+    // Diagonal supports
+    { id: "diag1", x: 350, y: 320, w: 20, h: 140, color: 8421504, edge: 5263440, hp: 26 },
+    { id: "diag2", x: 850, y: 320, w: 20, h: 140, color: 8421504, edge: 5263440, hp: 26 },
+
+    // Upper platforms
+    { id: "top1", x: 450, y: 260, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 26 },
+    { id: "top2", x: 550, y: 260, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 26 },
+    { id: "top3", x: 650, y: 260, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 26 },
+    { id: "top4", x: 750, y: 260, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 26 },
+
+    // Crown platforms
+    { id: "crown1", x: 500, y: 130, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 26 },
+    { id: "crown2", x: 600, y: 130, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 26 },
+    { id: "crown3", x: 700, y: 130, w: 100, h: 20, color: 8421504, edge: 5263440, hp: 26 },
+
+    // Crown supports
+    { id: "pillar1", x: 480, y: 190, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 26 },
+    { id: "pillar2", x: 780, y: 190, w: 20, h: 100, color: 8421504, edge: 5263440, hp: 26 }
+  ]
+};
+
+LEVELS[14] = {
+  shots: 21,
+
+  targets: [
+    { key: "ik", name: "Ik", color: 16740518, face: 22, x: 345, y: 465, supports: ["shelf1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 22, x: 395, y: 465, supports: ["shelf1"] },
+
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 22, x: 545, y: 465, supports: ["shelf2"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 22, x: 595, y: 465, supports: ["shelf2"] },
+
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 22, x: 745, y: 465, supports: ["shelf3"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 22, x: 795, y: 465, supports: ["shelf3"] },
+
+    { key: "ik", name: "Ik", color: 16740518, face: 22, x: 395, y: 385, supports: ["shelf4"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 22, x: 445, y: 385, supports: ["shelf4"] },
+
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 22, x: 645, y: 385, supports: ["shelf5"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 22, x: 695, y: 385, supports: ["shelf5"] },
+
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 22, x: 495, y: 305, supports: ["shelf6"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 22, x: 545, y: 305, supports: ["shelf6"] },
+
+    { key: "ik", name: "Ik", color: 16740518, face: 22, x: 595, y: 305, supports: ["shelf7"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 22, x: 645, y: 305, supports: ["shelf7"] },
+
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 22, x: 445, y: 225, supports: ["shelf8"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 22, x: 495, y: 225, supports: ["shelf8"] },
+
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 22, x: 695, y: 225, supports: ["shelf9"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 22, x: 745, y: 225, supports: ["shelf9"] },
+
+    { key: "ik", name: "Ik", color: 16740518, face: 22, x: 595, y: 145, supports: ["shelf10"] }
+  ],
+
+  blocks: [
+    // Bottom foundation
+    { id: "base1", x: 370, y: 510, w: 150, h: 20, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "base2", x: 570, y: 510, w: 150, h: 20, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "base3", x: 770, y: 510, w: 150, h: 20, color: 8421504, edge: 5263440, hp: 24 },
+
+    // Lower cross supports
+    { id: "pillar1", x: 370, y: 475, w: 18, h: 50, color: 10053171, edge: 6636321, hp: 13 },
+    { id: "pillar2", x: 570, y: 475, w: 18, h: 50, color: 10053171, edge: 6636321, hp: 13 },
+    { id: "pillar3", x: 770, y: 475, w: 18, h: 50, color: 10053171, edge: 6636321, hp: 13 },
+
+    // First row shelves
+    { id: "shelf1", x: 370, y: 490, w: 130, h: 16, color: 10053171, edge: 6636321, hp: 13 },
+    { id: "shelf2", x: 570, y: 490, w: 130, h: 16, color: 10053171, edge: 6636321, hp: 13 },
+    { id: "shelf3", x: 770, y: 490, w: 130, h: 16, color: 10053171, edge: 6636321, hp: 13 },
+
+    // Second row
+    { id: "wall1", x: 420, y: 435, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "wall2", x: 670, y: 435, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "shelf4", x: 420, y: 410, w: 130, h: 16, color: 10053171, edge: 6636321, hp: 13 },
+    { id: "shelf5", x: 670, y: 410, w: 130, h: 16, color: 10053171, edge: 6636321, hp: 13 },
+
+    // Middle cross structure
+    { id: "cross1", x: 545, y: 365, w: 260, h: 18, color: 8421504, edge: 5263440, hp: 23 },
+    { id: "shelf6", x: 520, y: 330, w: 130, h: 16, color: 10053171, edge: 6636321, hp: 13 },
+    { id: "shelf7", x: 620, y: 330, w: 130, h: 16, color: 10053171, edge: 6636321, hp: 13 },
+
+    // Upper support pillars
+    { id: "pillar4", x: 470, y: 285, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "pillar5", x: 720, y: 285, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 20 },
+
+    // Upper shelves
+    { id: "shelf8", x: 470, y: 250, w: 130, h: 16, color: 10053171, edge: 6636321, hp: 13 },
+    { id: "shelf9", x: 720, y: 250, w: 130, h: 16, color: 10053171, edge: 6636321, hp: 13 },
+
+    // Final top platform
+    { id: "top1", x: 620, y: 190, w: 220, h: 18, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "shelf10", x: 620, y: 170, w: 130, h: 16, color: 10053171, edge: 6636321, hp: 13 },
+
+    // Side braces
+    { id: "brace1", x: 320, y: 430, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "brace2", x: 820, y: 430, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 20 }
+  ]
+};
+
+LEVELS[15] = {
+  shots: 22,
+
+  targets: [
+    { key: "ik", name: "Ik", color: 16740518, face: 22, x: 345, y: 465, supports: ["leftShelf1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 22, x: 395, y: 465, supports: ["leftShelf1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 22, x: 445, y: 465, supports: ["leftShelf1"] },
+
+    { key: "ik", name: "Ik", color: 16740518, face: 22, x: 755, y: 465, supports: ["rightShelf1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 22, x: 805, y: 465, supports: ["rightShelf1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 22, x: 855, y: 465, supports: ["rightShelf1"] },
+
+    { key: "ik", name: "Ik", color: 16740518, face: 22, x: 395, y: 375, supports: ["leftShelf2"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 22, x: 445, y: 375, supports: ["leftShelf2"] },
+
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 22, x: 755, y: 375, supports: ["rightShelf2"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 22, x: 805, y: 375, supports: ["rightShelf2"] },
+
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 22, x: 495, y: 285, supports: ["centerShelf1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 22, x: 545, y: 285, supports: ["centerShelf1"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 22, x: 595, y: 285, supports: ["centerShelf1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 22, x: 645, y: 285, supports: ["centerShelf1"] },
+
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 22, x: 545, y: 195, supports: ["centerShelf2"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 22, x: 595, y: 195, supports: ["centerShelf2"] },
+
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 22, x: 495, y: 105, supports: ["topShelf"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 22, x: 545, y: 105, supports: ["topShelf"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 22, x: 595, y: 105, supports: ["topShelf"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 22, x: 645, y: 105, supports: ["topShelf"] }
+  ],
+
+  blocks: [
+    // Left foundation tower
+    { id: "leftBase", x: 395, y: 510, w: 180, h: 20, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "leftWall1", x: 325, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "leftWall2", x: 465, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "leftShelf1", x: 395, y: 490, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 13 },
+
+    // Left upper level
+    { id: "leftPillar", x: 395, y: 385, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "leftShelf2", x: 395, y: 400, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 13 },
+
+    // Right foundation tower
+    { id: "rightBase", x: 805, y: 510, w: 180, h: 20, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "rightWall1", x: 735, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "rightWall2", x: 875, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "rightShelf1", x: 805, y: 490, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 13 },
+
+    // Right upper level
+    { id: "rightPillar", x: 805, y: 385, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "rightShelf2", x: 805, y: 400, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 13 },
+
+    // Connecting sky bridge
+    { id: "bridge1", x: 600, y: 345, w: 430, h: 18, color: 8421504, edge: 5263440, hp: 25 },
+    { id: "bridgeSupport1", x: 470, y: 365, w: 18, h: 60, color: 10053171, edge: 6636321, hp: 13 },
+    { id: "bridgeSupport2", x: 730, y: 365, w: 18, h: 60, color: 10053171, edge: 6636321, hp: 13 },
+
+    // Central tower
+    { id: "centerPillar1", x: 495, y: 280, w: 18, h: 130, color: 8421504, edge: 5263440, hp: 22 },
+    { id: "centerPillar2", x: 695, y: 280, w: 18, h: 130, color: 8421504, edge: 5263440, hp: 22 },
+    { id: "centerShelf1", x: 595, y: 310, w: 230, h: 18, color: 10053171, edge: 6636321, hp: 14 },
+
+    // Upper central tower
+    { id: "centerPillar3", x: 545, y: 190, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "centerPillar4", x: 645, y: 190, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "centerShelf2", x: 595, y: 220, w: 130, h: 16, color: 10053171, edge: 6636321, hp: 13 },
+
+    // Top crown
+    { id: "topPillar1", x: 495, y: 100, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "topPillar2", x: 695, y: 100, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "topShelf", x: 595, y: 130, w: 230, h: 18, color: 10053171, edge: 6636321, hp: 14 }
+  ]
+};
+
+LEVELS[16] = {
+  shots: 23,
+
+  targets: [
+    // Left tower
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 325, y: 465, supports: ["leftShelf1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 375, y: 465, supports: ["leftShelf1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 425, y: 465, supports: ["leftShelf1"] },
+
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 375, y: 375, supports: ["leftShelf2"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 425, y: 375, supports: ["leftShelf2"] },
+
+    // Middle tower
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 555, y: 465, supports: ["middleShelf1"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 605, y: 465, supports: ["middleShelf1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 655, y: 465, supports: ["middleShelf1"] },
+
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 580, y: 375, supports: ["middleShelf2"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 630, y: 375, supports: ["middleShelf2"] },
+
+    // Right tower
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 785, y: 465, supports: ["rightShelf1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 835, y: 465, supports: ["rightShelf1"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 885, y: 465, supports: ["rightShelf1"] },
+
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 835, y: 375, supports: ["rightShelf2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 885, y: 375, supports: ["rightShelf2"] },
+
+    // Upper connecting structure
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 455, y: 275, supports: ["upperShelf1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 505, y: 275, supports: ["upperShelf1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 555, y: 275, supports: ["upperShelf1"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 655, y: 275, supports: ["upperShelf2"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 705, y: 275, supports: ["upperShelf2"] },
+
+    // Crown
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 555, y: 165, supports: ["crownShelf"] }
+  ],
+
+  blocks: [
+    // Left tower base
+    { id: "leftBase", x: 375, y: 510, w: 180, h: 20, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "leftWall1", x: 305, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "leftWall2", x: 445, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "leftShelf1", x: 375, y: 490, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 13 },
+    { id: "leftPillar", x: 375, y: 385, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "leftShelf2", x: 400, y: 400, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 13 },
+
+    // Middle tower base
+    { id: "middleBase", x: 605, y: 510, w: 180, h: 20, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "middleWall1", x: 535, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "middleWall2", x: 675, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "middleShelf1", x: 605, y: 490, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 13 },
+    { id: "middlePillar", x: 605, y: 385, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "middleShelf2", x: 605, y: 400, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 13 },
+
+    // Right tower base
+    { id: "rightBase", x: 835, y: 510, w: 180, h: 20, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "rightWall1", x: 765, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "rightWall2", x: 905, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "rightShelf1", x: 835, y: 490, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 13 },
+    { id: "rightPillar", x: 835, y: 385, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "rightShelf2", x: 835, y: 400, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 13 },
+
+    // Bridges between towers
+    { id: "bridgeLeft", x: 490, y: 350, w: 160, h: 18, color: 8421504, edge: 5263440, hp: 23 },
+    { id: "bridgeRight", x: 720, y: 350, w: 160, h: 18, color: 8421504, edge: 5263440, hp: 23 },
+
+    // Upper shelves
+    { id: "upperPillar1", x: 455, y: 290, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "upperPillar2", x: 705, y: 290, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "upperShelf1", x: 505, y: 310, w: 130, h: 16, color: 10053171, edge: 6636321, hp: 13 },
+    { id: "upperShelf2", x: 705, y: 310, w: 130, h: 16, color: 10053171, edge: 6636321, hp: 13 },
+
+    // Crown tower
+    { id: "crownPillar1", x: 505, y: 185, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "crownPillar2", x: 605, y: 185, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 20 },
+    { id: "crownShelf", x: 555, y: 205, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 13 }
+  ]
+};
+
+LEVELS[17] = {
+  shots: 24,
+
+  targets: [
+    // Left tower
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 325, y: 465, supports: ["leftShelf1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 375, y: 465, supports: ["leftShelf1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 425, y: 465, supports: ["leftShelf1"] },
+
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 375, y: 375, supports: ["leftShelf2"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 425, y: 375, supports: ["leftShelf2"] },
+
+    // Central gate
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 515, y: 465, supports: ["gateShelf1"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 565, y: 465, supports: ["gateShelf1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 615, y: 465, supports: ["gateShelf1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 665, y: 465, supports: ["gateShelf1"] },
+
+    // Right tower
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 755, y: 465, supports: ["rightShelf1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 805, y: 465, supports: ["rightShelf1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 855, y: 465, supports: ["rightShelf1"] },
+
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 805, y: 375, supports: ["rightShelf2"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 855, y: 375, supports: ["rightShelf2"] },
+
+    // Upper battlements
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 425, y: 275, supports: ["upperShelf1"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 475, y: 275, supports: ["upperShelf1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 525, y: 275, supports: ["upperShelf1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 675, y: 275, supports: ["upperShelf2"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 725, y: 275, supports: ["upperShelf2"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 775, y: 275, supports: ["upperShelf2"] },
+
+    // Crown
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 555, y: 165, supports: ["crownShelf"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 605, y: 165, supports: ["crownShelf"] }
+  ],
+
+  blocks: [
+    // Left castle foundation
+    { id: "leftBase", x: 375, y: 510, w: 180, h: 20, color: 8421504, edge: 5263440, hp: 25 },
+    { id: "leftWall1", x: 305, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 21 },
+    { id: "leftWall2", x: 445, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 21 },
+    { id: "leftShelf1", x: 375, y: 490, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 14 },
+    { id: "leftPillar", x: 375, y: 385, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 21 },
+    { id: "leftShelf2", x: 400, y: 400, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 14 },
+
+    // Central gate foundation
+    { id: "gateBase", x: 590, y: 510, w: 260, h: 20, color: 8421504, edge: 5263440, hp: 26 },
+    { id: "gateWall1", x: 495, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 21 },
+    { id: "gateWall2", x: 685, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 21 },
+    { id: "gateShelf1", x: 590, y: 490, w: 200, h: 16, color: 10053171, edge: 6636321, hp: 14 },
+
+    // Right castle foundation
+    { id: "rightBase", x: 805, y: 510, w: 180, h: 20, color: 8421504, edge: 5263440, hp: 25 },
+    { id: "rightWall1", x: 735, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 21 },
+    { id: "rightWall2", x: 875, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 21 },
+    { id: "rightShelf1", x: 805, y: 490, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 14 },
+    { id: "rightPillar", x: 805, y: 385, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 21 },
+    { id: "rightShelf2", x: 830, y: 400, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 14 },
+
+    // Castle roof / bridge
+    { id: "roofLeft", x: 400, y: 335, w: 180, h: 18, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "roofRight", x: 780, y: 335, w: 180, h: 18, color: 8421504, edge: 5263440, hp: 24 },
+
+    // Upper battlements
+    { id: "upperPillar1", x: 425, y: 290, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 21 },
+    { id: "upperPillar2", x: 775, y: 290, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 21 },
+    { id: "upperShelf1", x: 475, y: 310, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 14 },
+    { id: "upperShelf2", x: 725, y: 310, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 14 },
+
+    // Crown tower
+    { id: "crownPillar1", x: 525, y: 185, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 21 },
+    { id: "crownPillar2", x: 635, y: 185, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 21 },
+    { id: "crownShelf", x: 580, y: 205, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 14 }
+  ]
+};
+
+LEVELS[18] = {
+  shots: 25,
+
+  targets: [
+    // Left lower platform
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 325, y: 465, supports: ["leftShelf1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 375, y: 465, supports: ["leftShelf1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 425, y: 465, supports: ["leftShelf1"] },
+
+    // Right lower platform
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 775, y: 465, supports: ["rightShelf1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 825, y: 465, supports: ["rightShelf1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 875, y: 465, supports: ["rightShelf1"] },
+
+    // Center lower platform
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 525, y: 465, supports: ["centerShelf1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 575, y: 465, supports: ["centerShelf1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 625, y: 465, supports: ["centerShelf1"] },
+
+    // Side middle platforms
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 375, y: 365, supports: ["leftShelf2"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 425, y: 365, supports: ["leftShelf2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 825, y: 365, supports: ["rightShelf2"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 875, y: 365, supports: ["rightShelf2"] },
+
+    // Center middle platform
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 525, y: 355, supports: ["centerShelf2"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 575, y: 355, supports: ["centerShelf2"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 625, y: 355, supports: ["centerShelf2"] },
+
+    // Upper left and right
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 425, y: 255, supports: ["upperShelf1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 475, y: 255, supports: ["upperShelf1"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 725, y: 255, supports: ["upperShelf2"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 775, y: 255, supports: ["upperShelf2"] },
+
+    // Top crown
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 525, y: 155, supports: ["crownShelf"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 575, y: 155, supports: ["crownShelf"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 625, y: 155, supports: ["crownShelf"] }
+  ],
+
+  blocks: [
+    // Lower foundation
+    { id: "leftBase", x: 375, y: 510, w: 180, h: 20, color: 8421504, edge: 5263440, hp: 25 },
+    { id: "centerBase", x: 575, y: 510, w: 180, h: 20, color: 8421504, edge: 5263440, hp: 25 },
+    { id: "rightBase", x: 825, y: 510, w: 180, h: 20, color: 8421504, edge: 5263440, hp: 25 },
+
+    // Left lower support
+    { id: "leftWall1", x: 305, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 21 },
+    { id: "leftWall2", x: 445, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 21 },
+    { id: "leftShelf1", x: 375, y: 490, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 14 },
+
+    // Center lower support
+    { id: "centerWall1", x: 505, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 21 },
+    { id: "centerWall2", x: 645, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 21 },
+    { id: "centerShelf1", x: 575, y: 490, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 14 },
+
+    // Right lower support
+    { id: "rightWall1", x: 755, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 21 },
+    { id: "rightWall2", x: 895, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 21 },
+    { id: "rightShelf1", x: 825, y: 490, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 14 },
+
+    // Side middle towers
+    { id: "leftPillar", x: 375, y: 390, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 21 },
+    { id: "leftShelf2", x: 400, y: 390, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 14 },
+    { id: "rightPillar", x: 825, y: 390, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 21 },
+    { id: "rightShelf2", x: 850, y: 390, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 14 },
+
+    // Center middle tower
+    { id: "centerPillar1", x: 525, y: 390, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 21 },
+    { id: "centerPillar2", x: 625, y: 390, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 21 },
+    { id: "centerShelf2", x: 575, y: 380, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 14 },
+
+    // Cross beams
+    { id: "crossBeam1", x: 575, y: 310, w: 480, h: 18, color: 8421504, edge: 5263440, hp: 25 },
+    { id: "crossBeam2", x: 575, y: 275, w: 18, h: 100, color: 10053171, edge: 6636321, hp: 14 },
+
+    // Upper side platforms
+    { id: "upperPillar1", x: 425, y: 290, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 21 },
+    { id: "upperPillar2", x: 775, y: 290, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 21 },
+    { id: "upperShelf1", x: 475, y: 290, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 14 },
+    { id: "upperShelf2", x: 775, y: 290, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 14 },
+
+    // Crown tower
+    { id: "crownPillar1", x: 525, y: 185, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 21 },
+    { id: "crownPillar2", x: 625, y: 185, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 21 },
+    { id: "crownShelf", x: 575, y: 195, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 14 }
+  ]
+};
+
+LEVELS[19] = {
+  shots: 26,
+
+  targets: [
+    // Left fortress
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 305, y: 465, supports: ["leftShelf1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 355, y: 465, supports: ["leftShelf1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 405, y: 465, supports: ["leftShelf1"] },
+
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 355, y: 365, supports: ["leftShelf2"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 405, y: 365, supports: ["leftShelf2"] },
+
+    // Right fortress
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 795, y: 465, supports: ["rightShelf1"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 845, y: 465, supports: ["rightShelf1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 895, y: 465, supports: ["rightShelf1"] },
+
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 795, y: 365, supports: ["rightShelf2"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 845, y: 365, supports: ["rightShelf2"] },
+
+    // Central lower fortress
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 505, y: 465, supports: ["centerShelf1"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 555, y: 465, supports: ["centerShelf1"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 605, y: 465, supports: ["centerShelf1"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 655, y: 465, supports: ["centerShelf1"] },
+
+    // Middle tower
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 505, y: 285, supports: ["middleShelf"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 555, y: 285, supports: ["middleShelf"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 605, y: 285, supports: ["middleShelf"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 655, y: 285, supports: ["middleShelf"] },
+
+    // Upper side platforms
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 405, y: 195, supports: ["upperLeftShelf"] },
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 455, y: 195, supports: ["upperLeftShelf"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 745, y: 195, supports: ["upperRightShelf"] },
+    { key: "ik", name: "Ik", color: 16740518, face: 21, x: 795, y: 195, supports: ["upperRightShelf"] },
+
+    // Final boss crown
+    { key: "biku", name: "Biku Pal", color: 7064575, face: 21, x: 505, y: 105, supports: ["bossShelf"] },
+    { key: "vikash", name: "Vikash Rangdaar", color: 16765503, face: 21, x: 555, y: 105, supports: ["bossShelf"] }
+  ],
+
+  blocks: [
+    // Left fortress foundation
+    { id: "leftBase", x: 355, y: 510, w: 190, h: 20, color: 8421504, edge: 5263440, hp: 26 },
+    { id: "leftWall1", x: 275, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 22 },
+    { id: "leftWall2", x: 435, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 22 },
+    { id: "leftShelf1", x: 355, y: 490, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 14 },
+
+    { id: "leftPillar", x: 355, y: 385, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 22 },
+    { id: "leftShelf2", x: 380, y: 390, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 14 },
+
+    // Right fortress foundation
+    { id: "rightBase", x: 845, y: 510, w: 190, h: 20, color: 8421504, edge: 5263440, hp: 26 },
+    { id: "rightWall1", x: 765, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 22 },
+    { id: "rightWall2", x: 925, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 22 },
+    { id: "rightShelf1", x: 845, y: 490, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 14 },
+
+    { id: "rightPillar", x: 845, y: 385, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 22 },
+    { id: "rightShelf2", x: 820, y: 390, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 14 },
+
+    // Central mega foundation
+    { id: "centerBase", x: 580, y: 510, w: 300, h: 20, color: 8421504, edge: 5263440, hp: 28 },
+    { id: "centerWall1", x: 475, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 23 },
+    { id: "centerWall2", x: 685, y: 455, w: 18, h: 110, color: 8421504, edge: 5263440, hp: 23 },
+    { id: "centerShelf1", x: 580, y: 490, w: 240, h: 16, color: 10053171, edge: 6636321, hp: 15 },
+
+    // Side-to-center connecting beams
+    { id: "leftBridge", x: 455, y: 425, w: 180, h: 18, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "rightBridge", x: 705, y: 425, w: 180, h: 18, color: 8421504, edge: 5263440, hp: 24 },
+
+    // Middle fortress tower
+    { id: "middlePillar1", x: 505, y: 320, w: 18, h: 180, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "middlePillar2", x: 655, y: 320, w: 18, h: 180, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "middleShelf", x: 580, y: 310, w: 220, h: 18, color: 10053171, edge: 6636321, hp: 15 },
+
+    // Upper side towers
+    { id: "upperLeftPillar", x: 405, y: 225, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 22 },
+    { id: "upperLeftShelf", x: 430, y: 220, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 14 },
+
+    { id: "upperRightPillar", x: 795, y: 225, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 22 },
+    { id: "upperRightShelf", x: 770, y: 220, w: 150, h: 16, color: 10053171, edge: 6636321, hp: 14 },
+
+    // Final boss crown
+    { id: "bossPillar1", x: 505, y: 135, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "bossPillar2", x: 605, y: 135, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 24 },
+    { id: "bossShelf", x: 555, y: 130, w: 150, h: 18, color: 10053171, edge: 6636321, hp: 16 },
+
+    // Crown side braces
+    { id: "crownBrace1", x: 455, y: 160, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 22 },
+    { id: "crownBrace2", x: 655, y: 160, w: 18, h: 100, color: 8421504, edge: 5263440, hp: 22 }
+  ]
+};
+
+  }
   }
 }
 
+const LEVELS = [{"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}, {"shots": 9, "targets": [{"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 520, "y": 478, "supports": ["base1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 690, "y": 478, "supports": ["base2"]}, {"key": "vikash", "name": "Vikash Rangdaar", "color": 16765503, "face": 62, "x": 860, "y": 478, "supports": ["base3"]}, {"key": "ik", "name": "Ik", "color": 16740518, "face": 62, "x": 600, "y": 360, "supports": ["mid1"]}, {"key": "biku", "name": "Biku Pal", "color": 7064575, "face": 66, "x": 780, "y": 300, "supports": ["mid2"]}], "blocks": [{"id": "floor", "x": 690, "y": 548, "w": 700, "h": 24, "color": 9137120, "edge": 1057599, "solid": false}, {"id": "base1", "x": 520, "y": 512, "w": 220, "h": 24, "color": 12876611, "edge": 5977111, "hp": 3, "friction": 0.44}]}];
 /* ------------------------------------------------------------------
- * Game scene — displays all five loaded photos.
+ * Game scene
  * ------------------------------------------------------------------ */
 class GameScene extends Phaser.Scene {
   constructor() {
@@ -415,10 +1840,11 @@ class GameScene extends Phaser.Scene {
 
     this.level = (data && data.level) ? data.level : 1;
     if (this.level > 20) {
-      this.level = 20;
+      this.level = 30;
     }
-    this.shotsLeft = 3;
+    this.shotsLeft = LEVELS[this.level - 1].shots;
     this.levelOver = false;
+    this.score = 0;
     this.resultText = null;
     this.blocks = [];
     this.targets = [];
@@ -430,7 +1856,11 @@ class GameScene extends Phaser.Scene {
     this.particles = [];
     GameAudio.resetRound();
 
+    const bg = this.add.image(450, 320, 'mountain');
+    bg.setDisplaySize(900, 640);
+    bg.setDepth(-10);
     const background = this.add.graphics();
+    background.setAlpha(0);
     background.fillStyle(0x4aa8e0, 1);
     background.fillRect(0, 0, 900, 470);
     background.fillStyle(0x7c9cc4, 1);
@@ -481,42 +1911,28 @@ class GameScene extends Phaser.Scene {
       strokeThickness: 5
     }).setOrigin(0.5, 0);
 
-    this.scoreText = this.add.text(16, 16, 'Score: 0', {
+    this.scoreText = this.add.text(20, 20, 'Score: 0', {
       fontFamily: 'Arial, sans-serif',
-      fontSize: '20px',
-      color: '#ffffff',
+      fontSize: '22px',
+      color: '#ffd700',
       fontStyle: 'bold',
-      backgroundColor: 'rgba(16,35,63,0.72)',
-      padding: { x: 8, y: 4 }
+      backgroundColor: 'rgba(16,35,63,0.85)',
+      padding: { x: 12, y: 6 }
     }).setOrigin(0, 0).setDepth(10);
 
-    this.shotsText = this.add.text(16, 50, 'Shots: 3', {
+    this.shotsText = this.add.text(20, 56, 'Shots: ' + this.shotsLeft, {
       fontFamily: 'Arial, sans-serif',
-      fontSize: '20px',
-      color: '#ffffff',
+      fontSize: '22px',
+      color: '#6bcbff',
       fontStyle: 'bold',
-      backgroundColor: 'rgba(16,35,63,0.72)',
-      padding: { x: 8, y: 4 }
+      backgroundColor: 'rgba(16,35,63,0.85)',
+      padding: { x: 12, y: 6 }
     }).setOrigin(0, 0).setDepth(10);
 
-    this.soundToggle = this.add.text(880, 20, GameAudio.enabled ? 'Sound: ON' : 'Sound: OFF', {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: '16px',
-      color: '#ffffff',
-      backgroundColor: '#10233f',
-      padding: { x: 8, y: 5 },
-      fontStyle: 'bold'
-    }).setOrigin(1, 0);
-    this.soundToggle.setInteractive({ useHandCursor: true });
-    this.soundToggle.on('pointerdown', () => {
+    this.soundToggle = createPremiumButton(this, 820, 40, GameAudio.enabled ? 'Sound: ON' : 'Sound: OFF', () => {
       GameAudio.enabled = !GameAudio.enabled;
-      if (!GameAudio.enabled) {
-        GameAudio.stopMusic();
-      } else {
-        GameAudio.ensure(true);
-        GameAudio.startMusic();
-      }
-      this.soundToggle.setText(GameAudio.enabled ? 'Sound: ON' : 'Sound: OFF');
+      if (!GameAudio.enabled) GameAudio.stopMusic(); else { GameAudio.ensure(true); GameAudio.startMusic(); }
+      this.soundToggle.list[1].setText(GameAudio.enabled ? 'Sound: ON' : 'Sound: OFF');
     });
 
     const groundShadow = this.add.graphics();
@@ -528,11 +1944,7 @@ class GameScene extends Phaser.Scene {
     const floor = this.add.rectangle(680, 548, 260, 24, 0x8b6be0).setOrigin(0.5);
     floor.setStrokeStyle(5, 0x10233f);
 
-    const levelFriends = [
-      { key: 'ik', name: 'Ik', x: 600, y: 478, color: 0xff70a6, face: 62, supports: ['base'] },
-      { key: 'biku', name: 'Biku Pal', x: 690, y: 398, color: 0x6bcbff, face: 66, supports: ['deck'] },
-      { key: 'vikash', name: 'Vikash Rangdaar', x: 780, y: 478, color: 0xffd23f, face: 62, supports: ['base'] }
-    ];
+    const levelFriends = LEVELS[this.level - 1].targets;
     levelFriends.forEach((friend) => {
       const faceKey = makeCircularFaceTexture(this, friend.key, friend.face);
       if (!faceKey) {
@@ -547,7 +1959,7 @@ class GameScene extends Phaser.Scene {
       const halo = this.add.graphics();
       halo.fillStyle(friend.color, 1);
       halo.fillCircle(0, 0, friend.face / 2 + 12);
-      halo.lineStyle(4, 0x10233f, 1);
+      halo.lineStyle(2, 0x10233f, 1);
       halo.strokeCircle(0, 0, friend.face / 2 + 12);
       const face = this.add.image(0, 0, faceKey);
       const nameTag = this.add.text(0, friend.face / 2 + 20, friend.name, {
@@ -580,17 +1992,7 @@ class GameScene extends Phaser.Scene {
       });
     });
 
-    this.blockDefs = [
-      { id: 'floor', x: 680, y: 548, w: 260, h: 24, color: 0x8b6be0, edge: 0x10233f, solid: false },
-      { id: 'base', x: 680, y: 512, w: 260, h: 24, color: 0xc47b43, edge: 0x5b3417, hp: 2, friction: 0.44 },
-      { id: 'wall-left', x: 610, y: 446, w: 26, h: 108, color: 0xd99a55, edge: 0x5b3417, hp: 2, friction: 0.48 },
-      { id: 'wall-mid', x: 690, y: 446, w: 26, h: 108, color: 0xd99a55, edge: 0x5b3417, hp: 2, friction: 0.48 },
-      { id: 'wall-right', x: 770, y: 446, w: 26, h: 108, color: 0xd99a55, edge: 0x5b3417, hp: 2, friction: 0.48 },
-      { id: 'deck', x: 690, y: 379, w: 240, h: 22, color: 0xc47b43, edge: 0x5b3417, hp: 2, friction: 0.43 },
-      { id: 'tower-left', x: 640, y: 319, w: 24, h: 98, color: 0xe0ad67, edge: 0x5b3417, hp: 1, friction: 0.48 },
-      { id: 'tower-right', x: 740, y: 319, w: 24, h: 98, color: 0xe0ad67, edge: 0x5b3417, hp: 1, friction: 0.48 },
-      { id: 'roof', x: 690, y: 261, w: 150, h: 22, color: 0x9a6132, edge: 0x4a2b12, hp: 2, friction: 0.5 }
-    ];
+    this.blockDefs = LEVELS[this.level - 1].blocks;
     this.blockDefs.forEach((definition) => {
       const picture = this.add.rectangle(definition.x, definition.y, definition.w, definition.h, definition.color);
       picture.setStrokeStyle(4, definition.edge);
@@ -622,11 +2024,11 @@ class GameScene extends Phaser.Scene {
     this.playerRadius = 20;
     this.slingLeft = { x: 122, y: 445 };
     this.slingRight = { x: 178, y: 445 };
-    this.dragRadius = 110;
+    this.dragRadius = 120;
     this.dragBounds = { minX: 60, maxX: 260, minY: 330, maxY: 530 };
-    this.minLaunchPower = 4.2;
-    this.maxLaunchPower = 8.0;
-    this.maxLaunchSpeed = 780;
+    this.minLaunchPower = 7.4;
+    this.maxLaunchPower = 14.9;
+    this.maxLaunchSpeed = 1280;
     this.impactCooldown = 0;
     this.playerSpin = 0;
     this.playerVelocity = { x: 0, y: 0 };
@@ -723,27 +2125,9 @@ class GameScene extends Phaser.Scene {
       this.updateSlingVisuals();
     }
 
-    this.add.text(40, 612, 'Drag Kaif, release to hit every target', {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: '15px',
-      color: '#ffffff',
-      fontStyle: 'bold',
-      backgroundColor: 'rgba(16,35,63,0.72)',
-      padding: { x: 7, y: 4 }
-    }).setOrigin(0, 0.5).setDepth(10);
-
-    this.resetControl = this.add.text(810, 612, 'Restart Level (R)', {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: '16px',
-      color: '#10233f',
-      backgroundColor: '#ffffff',
-      padding: { x: 8, y: 5 },
-      fontStyle: 'bold'
-    }).setOrigin(0.5);
-    this.resetControl.setInteractive({ useHandCursor: true });
-    this.resetControl.on('pointerdown', () => {
-      this.restartLevel();
-    });
+    const menuBtn = createPremiumButton(this, 70, 600, 'Menu', () => this.scene.start('TitleScene'));
+    this.resetControl = createPremiumButton(this, 830, 600, 'Restart', () => this.restartLevel());
+    this.updateStatus();
     if (this.input.keyboard) {
       this.input.keyboard.on('keydown-R', () => {
         this.restartLevel();
@@ -783,6 +2167,9 @@ class GameScene extends Phaser.Scene {
     }
 
     this.band.clear();
+    if (this.playerFlying) {
+      return;
+    }
     this.band.lineStyle(7, 0xd9534f, 1);
     this.band.lineBetween(this.slingLeft.x, this.slingLeft.y, this.player.x, this.player.y);
     this.band.lineBetween(this.slingRight.x, this.slingRight.y, this.player.x, this.player.y);
@@ -847,8 +2234,11 @@ class GameScene extends Phaser.Scene {
     if (this.levelOver) {
       return;
     }
-    this.score += points;
+    this.score = (Number(this.score) || 0) + (Number(points) || 0);
     this.updateStatus();
+    if (this.scoreText) {
+      this.tweens.add({ targets: this.scoreText, scale: 1.15, duration: 120, yoyo: true });
+    }
     this.checkLevelEnd();
   }
 
@@ -887,33 +2277,153 @@ class GameScene extends Phaser.Scene {
     this.cameras.main.shake(140, 0.004);
     if (won) {
       GameAudio.playVictory();
+      Progress.complete(this.level, this.score);
+      vibrate([80,60,80]);
+      this.showVictoryPoster();
     } else {
       GameAudio.stopMusic();
+      vibrate(150);
     }
-    this.resultText = this.add.text(450, 260, won ? 'Level Clear!' : 'Out of shots!', {
+  }
+
+  showVictoryPoster() {
+    const cx = 450;
+    const cy = 320;
+    const isFinal = this.level >= 20;
+
+    // Dark overlay that blocks input to the game
+    const overlay = this.add.rectangle(cx, cy, 900, 640, 0x000000, 0.75).setDepth(30);
+    overlay.setInteractive();
+
+    // Poster card background
+    const card = this.add.graphics().setDepth(31);
+    card.fillStyle(0x10233f, 0.98);
+    card.fillRoundedRect(cx - 310, cy - 230, 620, 460, 34);
+    card.lineStyle(5, 0xffd700, 1);
+    card.strokeRoundedRect(cx - 310, cy - 230, 620, 460, 34);
+    card.fillStyle(0x1e3a5f, 1);
+    card.fillRoundedRect(cx - 290, cy - 210, 580, 90, 22);
+
+    // Decorative stars
+    for (let i = 0; i < 18; i++) {
+      const sx = Phaser.Math.Between(cx - 290, cx + 290);
+      const sy = Phaser.Math.Between(cy - 210, cy + 210);
+      const star = this.add.text(sx, sy, '✦', {
+        fontSize: Phaser.Math.Between(14, 28) + 'px',
+        color: '#ffd700'
+      }).setDepth(32).setOrigin(0.5);
+      star.setAlpha(0);
+      this.tweens.add({
+        targets: star,
+        alpha: 0.5 + Math.random() * 0.5,
+        duration: 800 + Math.random() * 1200,
+        yoyo: true,
+        repeat: -1,
+        delay: Math.random() * 1500
+      });
+    }
+
+    // Confetti particles
+    this.confetti = [];
+    const confettiColors = [0xffd700, 0xff6b6b, 0x4caf50, 0x6bcbff, 0xe84393, 0xff9a56];
+    for (let i = 0; i < 60; i++) {
+      this.confetti.push({
+        x: Phaser.Math.Between(0, 900),
+        y: Phaser.Math.Between(-640, 0),
+        vx: (Math.random() - 0.5) * 60,
+        vy: 80 + Math.random() * 140,
+        size: 3 + Math.random() * 6,
+        color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+        age: 0,
+        life: 3 + Math.random() * 3
+      });
+    }
+    this.confettiLayer = this.add.graphics().setDepth(32);
+
+    // BOOYAH! heading (above CONGRATULATIONS!)
+    this.add.text(cx, cy - 185, 'BOOYAH!', {
       fontFamily: 'Arial, sans-serif',
-      fontSize: '52px',
+      fontSize: '42px',
+      color: '#ffd700',
+      fontStyle: 'bold',
+      stroke: '#10233f',
+      strokeThickness: 6
+    }).setOrigin(0.5).setDepth(32);
+
+    // Main heading
+    this.add.text(cx, cy - 140, 'CONGRATULATIONS!', {
+      fontFamily: 'Arial, sans-serif',
+      fontSize: '44px',
+      color: '#ffd700',
+      fontStyle: 'bold',
+      stroke: '#10233f',
+      strokeThickness: 7
+    }).setOrigin(0.5).setDepth(32);
+
+    // Subtitle
+    this.add.text(cx, cy - 90, isFinal ? 'YOU COMPLETED ALL LEVELS!' : 'LEVEL COMPLETED!', {
+      fontFamily: 'Arial, sans-serif',
+      fontSize: '24px',
       color: '#ffffff',
       fontStyle: 'bold',
       stroke: '#10233f',
-      strokeThickness: 8,
-      align: 'center'
-    }).setOrigin(0.5).setDepth(20);
-    this.add.text(450, 322, won ? 'Score ' + this.score + ' — click Restart to play again' : 'Score ' + this.score + ' — click Restart to retry', {
+      strokeThickness: 5
+    }).setOrigin(0.5).setDepth(32);
+
+    // Final score display
+    this.add.text(cx, cy - 40, 'Final Score: ' + this.score, {
       fontFamily: 'Arial, sans-serif',
-      fontSize: '20px',
-      color: '#ffffff',
-      backgroundColor: '#10233f',
-      padding: { x: 10, y: 6 }
-    }).setOrigin(0.5).setDepth(20);
-    if (won) {
-      this.time.delayedCall(1800, () => {
-        if (this.level < 20) {
-          this.scene.start('GameScene', { level: this.level + 1 });
-        } else {
-          this.resultText.setText('You Win All 20 Levels!');
-        }
+      fontSize: '30px',
+      color: '#6bcbff',
+      fontStyle: 'bold',
+      backgroundColor: 'rgba(16,35,63,0.85)',
+      padding: { x: 20, y: 10 }
+    }).setOrigin(0.5).setDepth(32);
+    if (isFinal) {
+      this.add.text(cx, cy + 10, 'THANKS FOR PLAYING!', {fontFamily:'Arial',fontSize:'26px',color:'#ffd700',fontStyle:'bold'}).setOrigin(0.5).setDepth(32);
+      this.add.text(cx, cy + 45, 'YOU CONQUERED ALL 20 LEVELS!', {fontFamily:'Arial',fontSize:'20px',color:'#fff'}).setOrigin(0.5).setDepth(32);
+      this.add.text(cx, cy + 75, 'NEXT GEN COMING SOON...', {fontFamily:'Arial',fontSize:'18px',color:'#aaa'}).setOrigin(0.5).setDepth(32);
+      this.add.text(cx, cy + 260, 'A GAME BY KAIF', {fontFamily:'Arial',fontSize:'16px',color:'#fff'}).setOrigin(0.5).setDepth(32);
+    }
+
+    // Buttons row
+    const btnY = cy + 115;
+    const playAgainBtn = createPremiumButton(this, cx - 195, btnY, 'PLAY AGAIN', () => {
+      this.cleanupVictoryPoster();
+      this.scene.start('GameScene', { level: 1 });
+    });
+    playAgainBtn.setDepth(33);
+
+    let nextBtn = null;
+    if (!isFinal) {
+      nextBtn = createPremiumButton(this, cx, btnY, 'NEXT LEVEL', () => {
+        this.cleanupVictoryPoster();
+        this.scene.start('GameScene', { level: this.level + 1 });
       });
+      nextBtn.setDepth(33);
+    }
+
+    const menuBtn = createPremiumButton(this, cx + 195, btnY, 'MAIN MENU', () => {
+      this.cleanupVictoryPoster();
+      this.scene.start('TitleScene');
+    });
+    menuBtn.setDepth(33);
+
+    // Store references for cleanup
+    this.victoryElements = [overlay, card, playAgainBtn, nextBtn, menuBtn];
+  }
+
+  cleanupVictoryPoster() {
+    if (this.confettiLayer) {
+      this.confettiLayer.destroy();
+      this.confettiLayer = null;
+    }
+    this.confetti = [];
+    if (this.victoryElements) {
+      this.victoryElements.forEach((el) => {
+        if (el && el.destroy) el.destroy();
+      });
+      this.victoryElements = null;
     }
   }
 
@@ -990,8 +2500,9 @@ class GameScene extends Phaser.Scene {
     this.wakeSupportChain(block);
     if (block.hp <= 0) {
       this.addScore(40);
-      block.picture.setAlpha(0.28);
-      block.picture.setStrokeStyle(4, 0x7a2d12);
+      block.destroyed = true;
+      block.picture.setVisible(false);
+      block.active = false;
     } else {
       this.addScore(15);
     }
@@ -1002,15 +2513,23 @@ class GameScene extends Phaser.Scene {
       return;
     }
     target.hit = true;
-    target.active = true;
-    target.settled = false;
-    target.vx = Phaser.Math.Clamp(speed * 0.18, -180, 180);
-    target.vy = -190;
-    target.fallSoundPlayed = false;
+    target.active = false;
+    target.settled = true;
     this.playTargetFallSound(target);
     this.spawnImpact(target.x, target.y, 0xffffff, 10);
     this.addScore(150);
+    vibrate(80);
     this.cameras.main.shake(90, 0.0025);
+    if (target.holder) {
+      this.tweens.add({
+        targets: target.holder,
+        scale: 0,
+        alpha: 0,
+        duration: 250,
+        ease: 'Back.easeIn',
+        onComplete: () => { if (target.holder) target.holder.destroy(); }
+      });
+    }
   }
 
   playTargetFallSound(target) {
@@ -1074,6 +2593,31 @@ class GameScene extends Phaser.Scene {
     this.driftCloud.fillEllipse(baseX - 55, baseY - 8, 90, 28);
   }
 
+  updateConfetti(seconds) {
+    if (!this.confetti || !this.confettiLayer) {
+      return;
+    }
+    this.confettiLayer.clear();
+    let hasAlive = false;
+    this.confetti = this.confetti.filter((c) => {
+      c.age += seconds;
+      if (c.age >= c.life) {
+        return false;
+      }
+      c.x += c.vx * seconds;
+      c.y += c.vy * seconds;
+      c.vy += 120 * seconds;
+      const fade = 1 - c.age / c.life;
+      this.confettiLayer.fillStyle(c.color, 0.9 * fade);
+      this.confettiLayer.fillRect(c.x, c.y, c.size, c.size);
+      hasAlive = true;
+      return true;
+    });
+    if (!hasAlive && this.confettiLayer) {
+      this.confettiLayer.clear();
+    }
+  }
+
   handlePlayerBlockHit(block, speed) {
     if (!block || this.levelOver) {
       return;
@@ -1119,6 +2663,7 @@ class GameScene extends Phaser.Scene {
     this.moveTargets(seconds);
     this.updateDriftCloud(seconds);
     this.updateImpactParticles(seconds);
+    this.updateConfetti(seconds);
     this.updateSlingVisuals();
     this.checkLevelEnd();
   }
@@ -1169,7 +2714,7 @@ class GameScene extends Phaser.Scene {
       }
     });
     this.blocks.forEach((block) => {
-      if (block.solid || this.levelOver) {
+      if (block.solid || block.destroyed || this.levelOver) {
         return;
       }
       if (this.circleHitsRotatedRect(this.player.x, this.player.y, this.playerRadius, block)) {
@@ -1280,15 +2825,21 @@ const game = new Phaser.Game({
   height: 640,
   parent: 'game-container', // <-- Phaser canvas goes here
   backgroundColor: '#16213e',
-  scene: [BootScene, TitleScene, GameScene],
+  scene: [BootScene, TitleScene, LevelSelectScene, GameScene],
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
-    width: 900,
-    height: 640
+    // Landscape-orientation-prefering responsive scaling:
+    // min/max width/height let the game scale down on mobile
+    // while preserving the 900×640 aspect ratio.
+    minWidth: 480,
+    minHeight: 270,
+    maxWidth: 900,
+    maxHeight: 640
   },
   render: {
     antialias: true, // smoother lines
+    pixelArt: false
   },
 });
 

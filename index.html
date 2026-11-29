@@ -3,8 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#16213e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mini Slingshot" />
   <title>Mini Slingshot Challenge — Friends Edition</title>
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="kaif.png" />
+  <link rel="icon" type="image/png" href="kaif.png" />
 </head>
 <body>
   <!--
@@ -24,9 +31,19 @@
   <!-- Shown over the game when Phaser has finished initializing. -->
   <div id="ready-message" class="hidden"></div>
 
-  <!-- Phaser 3.60.0 (UMD global: `Phaser`). Verified CDN URL. -->
-  <script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js"></script>
+  <!-- Phaser 3.60.0 (local copy for offline use). -->
+  <script src="js/lib/phaser.min.js"></script>
   <!-- Your own game code goes here (loaded last). -->
   <script src="js/main.js"></script>
+  <!-- Service Worker registration (offline support). -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then((reg) => console.log('Service Worker registered:', reg.scope))
+          .catch((err) => console.log('Service Worker registration failed:', err));
+      });
+    }
+  </script>
 </body>
 </html>
