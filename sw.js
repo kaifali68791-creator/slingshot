@@ -1,7 +1,7 @@
 // Service Worker for Mini Slingshot Challenge — Offline Support
 // Cache version: bump this when you update game assets to force re-cache
 
-const CACHE_NAME = 'slingshot-v1';
+const CACHE_NAME = 'slingshot-v2';
 
 // Core files needed to run the game (cached on install)
 // Relative URLs resolve from the SW's scope (project root).
@@ -21,7 +21,7 @@ const CORE_FILES = [
 ];
 
 // Additional assets cached on demand (runtime caching)
-const RUNTIME_CACHE = 'slingshot-runtime-v1';
+const RUNTIME_CACHE = 'slingshot-runtime-v2';
 
 // Install: cache each core file individually so one failure does not prevent others
 self.addEventListener('install', (event) => {
