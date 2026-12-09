@@ -120,13 +120,13 @@
         GameAudio.ensure(true);
         GameAudio.setSoundEnabled(!GameAudio.enabled);
         this.soundBtn.setButtonText(GameAudio.enabled ? 'SFX ON' : 'SFX OFF');
-      }, { width: 94, height: 40, fontSize: '13px', theme: 'navy' }).setDepth(10);
+      }, { width: 94, height: 40, hitPad: 6, fontSize: '13px', theme: 'navy' }).setDepth(10);
 
       this.musicBtn = createArcadeButton(this, 742, 36, GameAudio.musicEnabled ? 'MUS ON' : 'MUS OFF', () => {
         GameAudio.ensure(true);
         GameAudio.setMusicEnabled(!GameAudio.musicEnabled);
         this.musicBtn.setButtonText(GameAudio.musicEnabled ? 'MUS ON' : 'MUS OFF');
-      }, { width: 94, height: 40, fontSize: '13px', theme: 'navy' }).setDepth(10);
+      }, { width: 94, height: 40, hitPad: 6, fontSize: '13px', theme: 'navy' }).setDepth(10);
 
       this.installBtn = null;
       this.iosGuideChip = null;
@@ -155,7 +155,7 @@
           if (res && res.outcome === 'ios-guide') {
             this.showIOSInstallModal();
           }
-        }, { width: 164, height: 40, fontSize: '12.5px', theme: 'sky', icon: 'download' }).setDepth(10);
+        }, { width: 164, height: 40, hitPad: 8, fontSize: '12.5px', theme: 'sky', icon: 'download' }).setDepth(10);
 
         if (isIOSMode && !this._iosGuideDismissed) {
           const chip = this.add.container(96, 86).setDepth(10);
@@ -164,7 +164,7 @@
           chipG.fillRoundedRect(-82, -22, 164, 44, 10);
           chipG.lineStyle(1.5, 0x38bdf8, 0.78);
           chipG.strokeRoundedRect(-82, -22, 164, 44, 10);
-          const chipTxt = this.add.text(-8, 0, 'iOS Safari: Tap Share\n-> Add to Home Screen', {
+          const chipTxt = this.add.text(-16, 0, 'iOS Safari: Tap Share\n-> Add to Home Screen', {
             fontFamily: 'Segoe UI, Arial, sans-serif',
             fontSize: '11px',
             color: '#e0f2fe',
@@ -173,19 +173,35 @@
             fontStyle: 'bold'
           }).setOrigin(0.5);
 
-          const openGuideHit = this.add.rectangle(-12, 0, 134, 44, 0x000000, 0).setInteractive({ useHandCursor: true });
-          openGuideHit.on('pointerdown', () => {
+          const openGuideHit = this.add.rectangle(-21, 0, 122, 46, 0x000000, 0).setInteractive({ useHandCursor: true });
+          let openDownId = null;
+          openGuideHit.on('pointerdown', (pointer) => {
+            openDownId = pointer && pointer.id !== undefined ? pointer.id : 'mouse';
+          });
+          openGuideHit.on('pointerup', (pointer) => {
+            const pid = pointer && pointer.id !== undefined ? pointer.id : 'mouse';
+            if (openDownId !== pid) return;
+            openDownId = null;
             GameAudio.ensure(true);
             this.showIOSInstallModal();
           });
 
-          const closeTxt = this.add.text(68, -10, '×', {
+          const closeTxt = this.add.text(65, -8, '×', {
             fontFamily: 'Segoe UI, Arial, sans-serif',
-            fontSize: '15px',
+            fontSize: '16px',
             color: '#93c5fd',
             fontStyle: 'bold'
-          }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-          closeTxt.on('pointerdown', () => {
+          }).setOrigin(0.5);
+
+          const closeHit = this.add.rectangle(62, 0, 42, 46, 0x000000, 0).setInteractive({ useHandCursor: true });
+          let closeDownId = null;
+          closeHit.on('pointerdown', (pointer) => {
+            closeDownId = pointer && pointer.id !== undefined ? pointer.id : 'mouse';
+          });
+          closeHit.on('pointerup', (pointer) => {
+            const pid = pointer && pointer.id !== undefined ? pointer.id : 'mouse';
+            if (closeDownId !== pid) return;
+            closeDownId = null;
             this._iosGuideDismissed = true;
             if (this.iosGuideChip) {
               this.iosGuideChip.destroy();
@@ -193,7 +209,22 @@
             }
           });
 
-          chip.add([chipG, chipTxt, openGuideHit, closeTxt]);
+          const resetChipPointers = () => {
+            openDownId = null;
+            closeDownId = null;
+          };
+          if (this.input) {
+            this.input.on('pointerup', resetChipPointers);
+            this.input.on('pointercancel', resetChipPointers);
+          }
+          chip.once('destroy', () => {
+            if (this.input) {
+              this.input.off('pointerup', resetChipPointers);
+              this.input.off('pointercancel', resetChipPointers);
+            }
+          });
+
+          chip.add([chipG, chipTxt, openGuideHit, closeTxt, closeHit]);
           this.iosGuideChip = chip;
         }
       };
@@ -366,6 +397,7 @@
       // Keyboard shortcut: Enter/Space to play
       if (this.input.keyboard) {
         this.input.keyboard.once('keydown-ENTER', () => {
+          if (this._transitioning) return;
           GameAudio.ensure(true);
           GameAudio.startMusic();
           fadeToScene(this, 'GameScene', { level: resumeLevel });
@@ -378,6 +410,10 @@
           this._pwaCb = null;
         }
         destroyInstallUI();
+        if (this._iosModal) {
+          this._iosModal.destroy();
+          this._iosModal = null;
+        }
       });
     }
 
@@ -388,7 +424,16 @@
       }
       const modal = this.add.container(0, 0).setDepth(40);
       this._iosModal = modal;
+      const dismissModal = () => {
+        if (this._iosModal) {
+          this._iosModal.destroy();
+          this._iosModal = null;
+        }
+      };
+
       const dim = this.add.rectangle(450, 320, 900, 640, 0x000000, 0.74).setInteractive();
+      dim.on('pointerup', dismissModal);
+      const panelHit = this.add.rectangle(450, 320, 470, 316, 0x000000, 0).setInteractive();
       const panel = this.add.graphics();
       panel.fillStyle(0x0b1730, 0.98);
       panel.fillRoundedRect(215, 162, 470, 316, 22);
@@ -414,15 +459,10 @@
         lineSpacing: 10
       }).setOrigin(0.5);
 
-      const closeBtn = createArcadeButton(this, 450, 422, 'Got It', () => {
-        if (this._iosModal) {
-          this._iosModal.destroy();
-          this._iosModal = null;
-        }
-      }, {
-        width: 156, height: 44, theme: 'sky'
+      const closeBtn = createArcadeButton(this, 450, 422, 'Got It', dismissModal, {
+        width: 156, height: 44, hitPad: 8, theme: 'sky'
       });
-      modal.add([dim, panel, heading, body, closeBtn]);
+      modal.add([dim, panelHit, panel, heading, body, closeBtn]);
     }
 
     update(time, delta) {
@@ -519,6 +559,7 @@
         const best = Number(data.scores[i] || 0);
 
         const tile = this.add.container(x, y);
+        const tileVisual = this.add.container(0, 0);
         const g = this.add.graphics();
         const fill = completed ? 0x166534 : (unlocked ? 0x1e3a8a : 0x1e293b);
         const border = completed ? 0x4ade80 : (unlocked ? 0x60a5fa : 0x475569);
@@ -529,7 +570,7 @@
         g.fillRoundedRect(-64, -46, 128, 88, 14);
         g.lineStyle(2.5, border, 0.95);
         g.strokeRoundedRect(-64, -46, 128, 88, 14);
-        tile.add(g);
+        tileVisual.add(g);
 
         const numText = this.add.text(0, -20, String(i), {
           fontFamily: 'Segoe UI, Arial, sans-serif',
@@ -537,7 +578,7 @@
           color: unlocked ? '#ffffff' : '#64748b',
           fontStyle: 'bold'
         }).setOrigin(0.5);
-        tile.add(numText);
+        tileVisual.add(numText);
 
         if (unlocked) {
           // 3 star slots
@@ -546,34 +587,91 @@
             const sy = 10;
             const starKey = s < stars ? 'fx-star-on' : 'fx-star-off';
             if (this.textures.exists(starKey)) {
-              tile.add(this.add.image(sx, sy, starKey).setDisplaySize(20, 20));
+              tileVisual.add(this.add.image(sx, sy, starKey).setDisplaySize(20, 20));
             }
           }
           const scoreLabel = best > 0 ? String(best) : getLevelName(i).split(' ')[0];
-          tile.add(this.add.text(0, 30, scoreLabel, {
+          tileVisual.add(this.add.text(0, 30, scoreLabel, {
             fontFamily: 'Segoe UI, Arial, sans-serif',
             fontSize: '12px',
             color: best > 0 ? '#fde68a' : '#bfdbfe',
             fontStyle: 'bold'
           }).setOrigin(0.5));
 
-          tile.setSize(128, 88);
+          tile.add(tileVisual);
+          tile.setSize(136, 96);
           tile.setInteractive({ useHandCursor: true });
-          tile.on('pointerover', () => this.tweens.add({ targets: tile, scale: 1.06, duration: 90 }));
-          tile.on('pointerout', () => this.tweens.add({ targets: tile, scale: 1, duration: 90 }));
-          tile.on('pointerdown', () => {
+
+          let tileDown = false;
+          let tilePointerId = null;
+
+          tile.on('pointerover', (pointer) => {
+            if ((pointer && pointer.pointerType === 'touch') || tileDown || this._transitioning) return;
+            this.tweens.killTweensOf(tileVisual);
+            this.tweens.add({ targets: tileVisual, scale: 1.05, duration: 90 });
+          });
+          tile.on('pointerout', (pointer) => {
+            if ((pointer && pointer.pointerType === 'touch') || tileDown) return;
+            this.tweens.killTweensOf(tileVisual);
+            this.tweens.add({ targets: tileVisual, scale: 1, duration: 90 });
+          });
+          tile.on('pointerdown', (pointer) => {
+            if (this._transitioning || tileDown) return;
+            tileDown = true;
+            tilePointerId = pointer && pointer.id !== undefined ? pointer.id : null;
+            this.tweens.killTweensOf(tileVisual);
+            tileVisual.setScale(0.96);
             GameAudio.ensure(true);
             GameAudio.playButtonClick();
+          });
+          tile.on('pointerup', (pointer) => {
+            if (!tileDown) return;
+            if (tilePointerId !== null && pointer && pointer.id !== undefined && pointer.id !== tilePointerId) return;
+            tileDown = false;
+            tilePointerId = null;
+            this.tweens.killTweensOf(tileVisual);
+            tileVisual.setScale(1);
+            if (this._transitioning) return;
             GameAudio.startMusic();
             fadeToScene(this, 'GameScene', { level: i });
           });
+
+          const onGlobalTileUp = (pointer) => {
+            if (!tileDown) return;
+            if (tilePointerId !== null && pointer && pointer.id !== undefined && pointer.id !== tilePointerId) return;
+            tileDown = false;
+            tilePointerId = null;
+            this.tweens.killTweensOf(tileVisual);
+            if (tileVisual.scene) {
+              this.tweens.add({ targets: tileVisual, scale: 1, duration: 90 });
+            }
+          };
+          const onGlobalTileCancel = () => {
+            if (!tileDown) return;
+            tileDown = false;
+            tilePointerId = null;
+            this.tweens.killTweensOf(tileVisual);
+            if (tileVisual.scene) tileVisual.setScale(1);
+          };
+          this.input.on('pointerup', onGlobalTileUp);
+          this.input.on('pointercancel', onGlobalTileCancel);
+          this.input.on('gameout', onGlobalTileCancel);
+          tile.once('destroy', () => {
+            this.tweens.killTweensOf(tileVisual);
+            if (this.input) {
+              this.input.off('pointerup', onGlobalTileUp);
+              this.input.off('pointercancel', onGlobalTileCancel);
+              this.input.off('gameout', onGlobalTileCancel);
+            }
+          });
         } else {
-          tile.add(this.add.text(0, 14, 'LOCKED', {
+          tileVisual.add(this.add.text(0, 14, 'LOCKED', {
             fontFamily: 'Segoe UI, Arial, sans-serif',
             fontSize: '12px',
             color: '#94a3b8',
             fontStyle: 'bold'
           }).setOrigin(0.5));
+          tile.add(tileVisual);
         }
       }
     }
@@ -621,7 +719,10 @@
         fontStyle: 'bold'
       }).setOrigin(0.5);
 
+      this._closingOverlay = false;
       const closeAction = () => {
+        if (this._closingOverlay || this._transitioning) return;
+        this._closingOverlay = true;
         if (this.isOverlay) {
           this.scene.stop();
           this.scene.resume(this.returnTo);
@@ -631,7 +732,7 @@
       };
 
       createArcadeButton(this, cx + 224, cy - 232, 'Done', closeAction, {
-        width: 92, height: 40, fontSize: '15px', theme: 'emerald'
+        width: 92, height: 40, hitPad: 8, fontSize: '15px', theme: 'emerald'
       });
 
       const w = 510;
@@ -783,14 +884,17 @@
         fontStyle: 'bold'
       }).setOrigin(0.5);
 
+      this._closingOverlay = false;
       const closeBtn = createArcadeButton(this, cx, cy + 206, this.isOverlay ? 'Back to Game' : 'Back to Menu', () => {
+        if (this._closingOverlay || this._transitioning) return;
+        this._closingOverlay = true;
         if (this.isOverlay) {
           this.scene.stop();
           this.scene.resume(this.returnTo);
         } else {
           fadeToScene(this, this.returnTo);
         }
-      }, { width: 200, height: 48, theme: 'emerald' });
+      }, { width: 200, height: 48, hitPad: 8, theme: 'emerald' });
       closeBtn.setDepth(5);
     }
   }
@@ -1007,6 +1111,18 @@
         window.removeEventListener('resize', this.onViewResize);
         window.removeEventListener('orientationchange', this.onViewResize);
         this.onViewResize = null;
+      }
+      if (this.pauseOverlay) {
+        this.pauseOverlay.destroy();
+        this.pauseOverlay = null;
+      }
+      if (this.outcomeOverlay) {
+        this.outcomeOverlay.destroy();
+        this.outcomeOverlay = null;
+      }
+      if (this.confettiLayer) {
+        this.confettiLayer.destroy();
+        this.confettiLayer = null;
       }
       if (this.scale.width !== 900 || this.scale.height !== 640) {
         this.scale.setGameSize(900, 640);
@@ -1477,15 +1593,15 @@
         GameAudio.ensure(true);
         GameAudio.setSoundEnabled(!GameAudio.enabled);
         this.soundToggle.setButtonText(GameAudio.enabled ? 'SFX ON' : 'SFX OFF');
-      }, { width: 90, height: 42, fontSize: '13px', theme: 'navy' }).setDepth(20).setScrollFactor(0);
+      }, { width: 90, height: 42, hitPad: 4, fontSize: '13px', theme: 'navy' }).setDepth(20).setScrollFactor(0);
 
       this.restartBtn = createArcadeButton(this, 888, 34, 'Restart', () => {
         this.restartLevel();
-      }, { width: 82, height: 42, fontSize: '13px', theme: 'amber' }).setDepth(20).setScrollFactor(0);
+      }, { width: 82, height: 42, hitPad: 4, fontSize: '13px', theme: 'amber' }).setDepth(20).setScrollFactor(0);
 
       this.pauseBtn = createArcadeButton(this, 962, 34, 'Pause', () => {
         this.togglePause();
-      }, { width: 72, height: 42, fontSize: '13px', theme: 'sky' }).setDepth(20).setScrollFactor(0);
+      }, { width: 72, height: 42, hitPad: 4, fontSize: '13px', theme: 'sky' }).setDepth(20).setScrollFactor(0);
 
       this.hintBar = this.add.text(520, 618, 'Drag Kaif back and release to shoot  ·  R: Restart  ·  P: Pause', {
         fontFamily: 'Segoe UI, Arial, sans-serif',
@@ -1535,7 +1651,11 @@
     }
 
     openPauseMenu() {
-      if (this.isPaused || this.levelOver) return;
+      if (this.isPaused || this.levelOver || this._transitioning) return;
+      if (this.pauseOverlay) {
+        this.pauseOverlay.destroy();
+        this.pauseOverlay = null;
+      }
       this.isPaused = true;
       this.draggingPlayer = false;
       this.aimGuide.clear();
@@ -1584,11 +1704,13 @@
       }, { width: 280, height: 44, fontSize: '16px', theme: 'navy' });
 
       const settingsBtn = createArcadeButton(this, cx - 72, cy + 76, 'Settings', () => {
+        if (this._transitioning || this.scene.isActive('SettingsScene')) return;
         this.scene.pause();
         this.scene.launch('SettingsScene', { returnTo: 'GameScene', overlay: true });
       }, { width: 132, height: 44, fontSize: '15px', theme: 'navy' });
 
       const helpBtn = createArcadeButton(this, cx + 72, cy + 76, 'How to Play', () => {
+        if (this._transitioning || this.scene.isActive('HowToPlayScene')) return;
         this.scene.pause();
         this.scene.launch('HowToPlayScene', { returnTo: 'GameScene', overlay: true });
       }, { width: 132, height: 44, fontSize: '15px', theme: 'navy' });
@@ -1602,6 +1724,9 @@
       }, { width: 132, height: 44, fontSize: '15px', theme: 'coral' });
 
       c.add([dim, card, title, sub, resumeBtn, restartBtn, trajBtn, settingsBtn, helpBtn, levelsBtn, menuBtn]);
+      c.list.forEach((child) => {
+        if (child && typeof child.setScrollFactor === 'function') child.setScrollFactor(0);
+      });
       this.pauseOverlay = c;
     }
 
@@ -1739,6 +1864,8 @@
     }
 
     restartLevel() {
+      if (this._transitioning) return;
+      this._transitioning = true;
       this.scene.start('GameScene', { level: this.level });
     }
 
@@ -1957,6 +2084,8 @@
       const btns = [replayBtn];
       if (!isFinal) {
         const nextBtn = createArcadeButton(this, cx, btnY, 'Next Level', () => {
+          if (this._transitioning) return;
+          this._transitioning = true;
           GameAudio.startMusic();
           this.scene.start('GameScene', { level: this.level + 1 });
         }, { width: 175, height: 50, fontSize: '18px', theme: 'emerald' });
@@ -1976,11 +2105,14 @@
       } else {
         const menuLink = createArcadeButton(this, cx, cy + 206, 'Main Menu', () => {
           fadeToScene(this, 'TitleScene');
-        }, { width: 140, height: 36, fontSize: '14px', theme: 'navy' });
+        }, { width: 140, height: 36, hitPad: 8, fontSize: '14px', theme: 'navy' });
         btns.push(menuLink);
       }
 
       container.add([overlay, card, booyah, heading, sub, ...starSprites, breakdown, finalTxt, ...btns]);
+      container.list.forEach((child) => {
+        if (child && typeof child.setScrollFactor === 'function') child.setScrollFactor(0);
+      });
       this.outcomeOverlay = container;
     }
 
@@ -2037,6 +2169,9 @@
       }, { width: 164, height: 44, fontSize: '16px', theme: 'navy' });
 
       container.add([overlay, card, heading, sub, scoreTxt, retryBtn, levelsBtn, menuBtn]);
+      container.list.forEach((child) => {
+        if (child && typeof child.setScrollFactor === 'function') child.setScrollFactor(0);
+      });
       this.outcomeOverlay = container;
     }
 

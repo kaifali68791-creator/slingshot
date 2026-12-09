@@ -278,11 +278,15 @@
     const o = opts || {};
     const width = o.width || 180;
     const height = o.height || 48;
+    const hitPad = typeof o.hitPad === 'number' ? o.hitPad : 6;
     const radius = o.radius || Math.min(16, Math.round(height / 3));
     const theme = BUTTON_THEMES[o.theme || 'emerald'] || BUTTON_THEMES.emerald;
     const fontSize = o.fontSize || '19px';
 
+    // Outer container holds the static unscaled hit area so press/hover scaling
+    // never shrinks the button out from under a cursor or fingertip.
     const container = scene.add.container(x, y);
+    const visual = scene.add.container(0, 0);
     const g = scene.add.graphics();
 
     const hasDownloadIcon = o.icon === 'download';
@@ -335,40 +339,117 @@
       fontStyle: 'bold'
     }).setOrigin(0.5);
 
-    container.add([g, text]);
-    container.setSize(width, height);
+    visual.add([g, text]);
+    container.add(visual);
+
+    const hitW = width + hitPad * 2;
+    const hitH = height + hitPad * 2;
+    container.setSize(hitW, hitH);
     container.setInteractive({ useHandCursor: true });
 
     let isDown = false;
+    let activePointerId = null;
+    let lastActivatedAt = 0;
+    const cooldownMs = typeof o.cooldownMs === 'number' ? o.cooldownMs : 120;
+
+    function tweenVisualScale(targetScale, duration) {
+      if (!scene || !scene.tweens || !visual.scene) return;
+      scene.tweens.killTweensOf(visual);
+      scene.tweens.add({
+        targets: visual,
+        scale: targetScale,
+        duration: duration,
+        ease: 'Sine.easeOut'
+      });
+    }
+
+    function resetPressedState(animateBack) {
+      isDown = false;
+      activePointerId = null;
+      drawButton(false);
+      text.y = 0;
+      if (animateBack) {
+        tweenVisualScale(1, 95);
+      } else if (visual.scene) {
+        if (scene && scene.tweens) scene.tweens.killTweensOf(visual);
+        visual.setScale(1);
+      }
+    }
+
+    function triggerClick() {
+      const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      if (now - lastActivatedAt < cooldownMs) return;
+      lastActivatedAt = now;
+      if (typeof onClick === 'function') {
+        onClick();
+      }
+    }
+
     container.on('pointerover', (pointer) => {
       if (o.disabled || (pointer && pointer.pointerType === 'touch')) return;
-      scene.tweens.add({ targets: container, scale: 1.045, duration: 100, ease: 'Sine.easeOut' });
-    });
-    container.on('pointerout', (pointer) => {
-      if (!pointer || pointer.pointerType !== 'touch') {
-        isDown = false;
+      if (!isDown) {
+        tweenVisualScale(1.045, 95);
       }
-      drawButton(false);
-      text.y = 0;
-      scene.tweens.add({ targets: container, scale: 1, duration: 110, ease: 'Sine.easeOut' });
     });
-    container.on('pointerdown', () => {
+
+    container.on('pointerout', (pointer) => {
+      if (pointer && pointer.pointerType === 'touch') return;
+      if (!isDown) {
+        tweenVisualScale(1, 100);
+      }
+    });
+
+    container.on('pointerdown', (pointer) => {
       if (o.disabled) return;
+      if (isDown) return;
       isDown = true;
+      activePointerId = pointer && pointer.id !== undefined ? pointer.id : null;
+      if (scene && scene.tweens) scene.tweens.killTweensOf(visual);
       drawButton(true);
       text.y = 2;
-      container.setScale(0.96);
+      visual.setScale(0.96);
       if (global.GameAudio) global.GameAudio.playButtonClick();
     });
-    container.on('pointerup', () => {
-      if (o.disabled) return;
-      const wasDown = isDown;
-      isDown = false;
-      drawButton(false);
-      text.y = 0;
-      container.setScale(1.03);
-      if (wasDown && typeof onClick === 'function') {
-        onClick();
+
+    container.on('pointerup', (pointer) => {
+      if (o.disabled || !isDown) return;
+      if (activePointerId !== null && pointer && pointer.id !== undefined && pointer.id !== activePointerId) {
+        return;
+      }
+      const isTouch = pointer && pointer.pointerType === 'touch';
+      resetPressedState(false);
+      if (!isTouch && visual.scene) {
+        tweenVisualScale(1.03, 75);
+      }
+      triggerClick();
+    });
+
+    const onGlobalPointerUp = (pointer) => {
+      if (!isDown) return;
+      if (activePointerId !== null && pointer && pointer.id !== undefined && pointer.id !== activePointerId) {
+        return;
+      }
+      resetPressedState(true);
+    };
+
+    const onGlobalCancel = () => {
+      if (isDown) {
+        resetPressedState(false);
+      }
+    };
+
+    if (scene && scene.input) {
+      scene.input.on('pointerup', onGlobalPointerUp);
+      scene.input.on('pointercancel', onGlobalCancel);
+      scene.input.on('gameout', onGlobalCancel);
+    }
+
+    container.once('destroy', () => {
+      if (scene && scene.tweens) scene.tweens.killTweensOf(visual);
+      if (scene && scene.input) {
+        scene.input.off('pointerup', onGlobalPointerUp);
+        scene.input.off('pointercancel', onGlobalCancel);
+        scene.input.off('gameout', onGlobalCancel);
       }
     });
 
@@ -420,8 +501,12 @@
     }
     redraw();
 
-    const hit = scene.add.rectangle(0, 0, width, 46, 0x000000, 0).setInteractive({ useHandCursor: true });
+    const hit = scene.add.rectangle(0, 0, width, 48, 0x000000, 0).setInteractive({ useHandCursor: true });
+    let lastToggleAt = 0;
     hit.on('pointerdown', () => {
+      const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      if (now - lastToggleAt < 90) return;
+      lastToggleAt = now;
       value = !value;
       redraw();
       if (global.GameAudio) global.GameAudio.playButtonClick();
@@ -455,7 +540,6 @@
 
     const trackLeft = -width / 2 + 175;
     const trackWidth = Math.max(100, width - 250);
-    const trackRight = trackLeft + trackWidth;
 
     const pctText = scene.add.text(width / 2 - 16, 0, Math.round(value * 100) + '%', {
       fontFamily: 'Segoe UI, Arial, sans-serif',
@@ -482,11 +566,12 @@
     }
     redraw();
 
-    const hit = scene.add.rectangle(trackLeft + trackWidth / 2, 0, trackWidth + 28, 44, 0x000000, 0)
+    const hit = scene.add.rectangle(trackLeft + trackWidth / 2, 0, trackWidth + 32, 48, 0x000000, 0)
       .setInteractive({ useHandCursor: true, draggable: true });
 
     function updateFromPointer(pointer) {
-      const localX = pointer.x - row.x;
+      const px = pointer && pointer.worldX !== undefined ? pointer.worldX : (pointer ? pointer.x : row.x);
+      const localX = px - row.x;
       const ratio = (localX - trackLeft) / trackWidth;
       value = Math.min(1, Math.max(0, ratio));
       redraw();
@@ -510,18 +595,35 @@
     scene._transitioning = true;
     const cam = scene.cameras && scene.cameras.main;
     if (!cam) {
-      scene.scene.start(targetScene, data);
+      if (scene.scene && typeof scene.scene.start === 'function') {
+        scene.scene.start(targetScene, data);
+      }
       return;
     }
 
     let started = false;
+    let fallbackTimer = null;
     const go = () => {
       if (started) return;
       started = true;
-      if (scene.scene && typeof scene.scene.start === 'function') {
+      if (fallbackTimer) {
+        clearTimeout(fallbackTimer);
+        fallbackTimer = null;
+      }
+      if (scene.sys && scene.scene && typeof scene.scene.start === 'function') {
         scene.scene.start(targetScene, data);
       }
     };
+
+    if (scene.events && typeof scene.events.once === 'function') {
+      scene.events.once('shutdown', () => {
+        started = true;
+        if (fallbackTimer) {
+          clearTimeout(fallbackTimer);
+          fallbackTimer = null;
+        }
+      });
+    }
 
     // Reset any in-progress fadeIn so fadeOut is never ignored by Phaser
     if (cam.fadeEffect && cam.fadeEffect.isRunning) {
@@ -530,7 +632,7 @@
     cam.once('camerafadeoutcomplete', go);
     cam.fadeOut(170, 10, 18, 36);
     // Guarantee transition even if rAF is throttled
-    setTimeout(go, 240);
+    fallbackTimer = setTimeout(go, 240);
   }
 
   // Browser-Only PWA Installation & Offline indicator manager
@@ -694,8 +796,8 @@
         this._prompting = true;
         const promptEvent = this.deferredPrompt;
         this.deferredPrompt = null;
-        this.notify();
         try {
+          // Invoke prompt() before destroying/rebuilding button to keep user gesture intact
           await promptEvent.prompt();
           const choice = await promptEvent.userChoice;
           const outcome = choice && choice.outcome === 'accepted' ? 'accepted' : 'dismissed';
