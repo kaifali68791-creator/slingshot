@@ -1,17 +1,28 @@
 // Service Worker for Mini Slingshot Challenge — Offline Support
-// Cache version: bump this when you update game assets to force re-cache
+// Cache version: slingshot-v4 (aligned with ?v=5 assets and new branding icons)
 
-const CACHE_NAME = 'slingshot-v2';
+const CACHE_NAME = 'slingshot-v4';
+const RUNTIME_CACHE = 'slingshot-runtime-v4';
 
-// Core files needed to run the game (cached on install)
-// Relative URLs resolve from the SW's scope (project root).
-// Note: 'index.html' is listed once; './' was removed to avoid addAll failures.
 const CORE_FILES = [
+  '/',
   'index.html',
-  'css/styles.css',
+  'css/styles.css?v=5',
   'js/lib/phaser.min.js',
-  'js/main.js',
+  'js/storage.js?v=5',
+  'js/audio.js?v=5',
+  'js/levels.js?v=5',
+  'js/ui.js?v=5',
+  'js/main.js?v=5',
   'manifest.json',
+  'favicon.ico',
+  'assets/branding/slingshot-logo.png',
+  'assets/branding/slingshot-logo-transparent.png',
+  'assets/branding/icon-192.png',
+  'assets/branding/icon-512.png',
+  'assets/branding/icon-maskable-512.png',
+  'assets/branding/apple-touch-icon.png',
+  'assets/branding/favicon-32x32.png',
   'kaif.png',
   'ik .png',
   'biku pal.png',
@@ -20,22 +31,17 @@ const CORE_FILES = [
   'assets/mountain.jpg'
 ];
 
-// Additional assets cached on demand (runtime caching)
-const RUNTIME_CACHE = 'slingshot-runtime-v2';
-
-// Install: cache each core file individually so one failure does not prevent others
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => {
-        // Cache each file one-by-one; log errors but keep going
         const cachePromises = CORE_FILES.map((url) => {
           return fetch(url)
             .then((response) => {
               if (!response || response.status !== 200 || response.type !== 'basic') {
-                throw new Error('Failed to cache ' + url + ': status ' + response.status);
+                throw new Error('Failed to cache ' + url + ': status ' + (response ? response.status : 'unknown'));
               }
-              return cache.add(response);
+              return cache.put(url, response);
             })
             .catch((err) => {
               console.warn('[SW] Could not cache ' + url + ': ' + err.message);
@@ -43,43 +49,68 @@ self.addEventListener('install', (event) => {
         });
         return Promise.all(cachePromises);
       })
-      .then(() => console.log('[SW] Core files cached successfully'))
       .then(() => self.skipWaiting())
   );
 });
 
-// Activate: clean up old caches
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((cacheNames) => {
         return Promise.all(
-          cacheNames.filter((name) => {
-            return name !== CACHE_NAME && name !== RUNTIME_CACHE;
-          }).map((name) => caches.delete(name))
+          cacheNames
+            .filter((name) => name !== CACHE_NAME && name !== RUNTIME_CACHE)
+            .map((name) => caches.delete(name))
         );
       })
-      .then(() => {
-        console.log('[SW] Old caches cleared, client take-over');
-        return self.clients.claim();
-      })
+      .then(() => self.clients.claim())
   );
 });
 
-// Fetch: serve from cache, fallback to network, cache runtime assets
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
   if (event.request.method !== 'GET') return;
   if (!url.protocol.startsWith('http')) return;
+  if (url.origin !== self.location.origin) return;
 
+  // Navigation requests: network-first with offline index.html fallback
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      caches.match('index.html').then((response) => response || fetch(event.request))
+      fetch(event.request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+            const clone = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('index.html', clone));
+          }
+          return networkResponse;
+        })
+        .catch(() => caches.match('index.html').then((r) => r || caches.match('/')))
     );
     return;
   }
 
+  // CSS and JavaScript assets: safe network-first with cache fallback when offline
+  if (/\.(css|js)$/i.test(url.pathname)) {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+            const clone = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return networkResponse;
+        })
+        .catch(() => {
+          return caches.match(event.request).then((cached) => {
+            return cached || caches.match(event.request, { ignoreSearch: true });
+          });
+        })
+    );
+    return;
+  }
+
+  // Images, manifest, and other static assets: cache-first with runtime caching
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) return cachedResponse;
@@ -91,12 +122,10 @@ self.addEventListener('fetch', (event) => {
         caches.open(RUNTIME_CACHE).then((cache) => cache.put(event.request, responseToCache));
         return networkResponse;
       }).catch(() => {
-        if (event.request.destination === 'image') {
-          return new Response('', { status: 200, statusText: 'OK', headers: { 'Content-Type': 'image/png' } });
-        }
         if (event.request.destination === 'document') {
           return caches.match('index.html');
         }
+        return new Response('', { status: 503, statusText: 'Offline' });
       });
     })
   );

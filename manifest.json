@@ -1,27 +1,36 @@
 {
-  "name": "Mini Slingshot Challenge \u2014 Friends Edition",
-  "short_name": "Mini Slingshot",
-  "description": "A physics slingshot game. Knock every target down across 20 levels!",
-  "start_url": "index.html",
+  "id": "/",
+  "name": "Mini Slingshot Challenge — Friends Edition",
+  "short_name": "SLINGSHOT",
+  "description": "A physics-based slingshot game starring Kaif and friends. Knock every target down across 20 hand-crafted levels!",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "landscape",
-  "background_color": "#16213e",
-  "theme_color": "#16213e",
+  "background_color": "#060d1b",
+  "theme_color": "#0b1730",
   "categories": [
     "games",
     "arcade"
   ],
   "icons": [
     {
-      "src": "kaif.png",
+      "src": "assets/branding/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "kaif.png",
+      "src": "assets/branding/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/branding/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
