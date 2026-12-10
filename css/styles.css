@@ -146,6 +146,28 @@ body {
   color: #cbd5e1;
 }
 
+.loading-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(56, 189, 248, 0.22);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  letter-spacing: 0.2px;
+}
+
+.loading-brand-logo {
+  height: 28px;
+  width: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
 /* ---- Offline Mode Badge ---- */
 #offline-badge {
   position: fixed;

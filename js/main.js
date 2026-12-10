@@ -42,6 +42,7 @@
       this.load.image('group', 'new group.png');
       this.load.image('mountain', 'assets/mountain.jpg');
       this.load.image('game-logo', 'assets/branding/slingshot-logo-transparent.png');
+      this.load.image('faiknexus-logo', 'public/assets/aistudio/FAIKNEXUS_Neon_Orbit_Emblem__1__9cf31207.png');
     }
 
     create() {
@@ -379,20 +380,48 @@
         fadeToScene(this, 'SettingsScene');
       }, { width: 152, height: 46, fontSize: '17px', theme: 'amber' }).setDepth(8);
 
-      // Preserved "A GAME BY KAIF" signature badge
-      const badge = this.add.container(450, 606).setDepth(7);
-      const badgeG = this.add.graphics();
-      badgeG.fillStyle(0x060d1b, 0.86);
-      badgeG.fillRoundedRect(-105, -20, 210, 40, 12);
-      badgeG.lineStyle(2, 0xffd166, 0.9);
-      badgeG.strokeRoundedRect(-105, -20, 210, 40, 12);
-      const badgeTxt = this.add.text(0, 0, 'A GAME BY KAIF', {
+      // Official FAIKNEXUS brand credit footer
+      const brandBar = this.add.container(450, 606).setDepth(7);
+      const brandText = this.add.text(0, 0, 'Created by Kaif  |  A FAIKNEXUS Initiative', {
         fontFamily: 'Segoe UI, Arial, sans-serif',
-        fontSize: '15px',
-        color: '#ffd166',
-        fontStyle: 'bold'
-      }).setOrigin(0.5);
-      badge.add([badgeG, badgeTxt]);
+        fontSize: '13.5px',
+        color: '#f1f5f9',
+        fontStyle: 'bold',
+        stroke: '#060d1b',
+        strokeThickness: 2
+      }).setOrigin(0, 0.5);
+
+      let brandLogo = null;
+      let logoW = 0;
+      const gap = 10;
+      if (this.textures.exists('faiknexus-logo')) {
+        brandLogo = this.add.image(0, 0, 'faiknexus-logo').setOrigin(0.5);
+        const targetH = 34;
+        const scale = targetH / (brandLogo.height || 1);
+        brandLogo.setScale(scale);
+        logoW = (brandLogo.width || targetH) * scale;
+      }
+
+      const totalW = (brandLogo ? logoW + gap : 0) + brandText.width;
+      const barW = Math.max(380, Math.round(totalW + 44));
+      const barH = 44;
+
+      const barG = this.add.graphics();
+      barG.fillStyle(0x060d1b, 0.9);
+      barG.fillRoundedRect(-barW / 2, -barH / 2, barW, barH, 12);
+      barG.lineStyle(1.75, 0x38bdf8, 0.72);
+      barG.strokeRoundedRect(-barW / 2, -barH / 2, barW, barH, 12);
+      brandBar.add(barG);
+
+      const startX = -totalW / 2;
+      if (brandLogo) {
+        brandLogo.setPosition(startX + logoW / 2, 0);
+        brandBar.add(brandLogo);
+        brandText.setPosition(startX + logoW + gap, 0);
+      } else {
+        brandText.setPosition(startX, 0);
+      }
+      brandBar.add(brandText);
 
       // Keyboard shortcut: Enter/Space to play
       if (this.input.keyboard) {

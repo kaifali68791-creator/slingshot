@@ -1,28 +1,29 @@
-// Service Worker for Mini Slingshot Challenge — Offline Support
-// Cache version: slingshot-v4 (aligned with ?v=5 assets and new branding icons)
+// Service Worker for SLINGSHOT — Offline Support
+// Cache version: slingshot-v5 (aligned with ?v=6 assets, FAIKNEXUS branding & icons)
 
-const CACHE_NAME = 'slingshot-v4';
-const RUNTIME_CACHE = 'slingshot-runtime-v4';
+const CACHE_NAME = 'slingshot-v5';
+const RUNTIME_CACHE = 'slingshot-runtime-v5';
 
 const CORE_FILES = [
   '/',
   'index.html',
-  'css/styles.css?v=5',
+  'css/styles.css?v=6',
   'js/lib/phaser.min.js',
-  'js/storage.js?v=5',
-  'js/audio.js?v=5',
-  'js/levels.js?v=5',
-  'js/ui.js?v=5',
-  'js/main.js?v=5',
+  'js/storage.js?v=6',
+  'js/audio.js?v=6',
+  'js/levels.js?v=6',
+  'js/ui.js?v=6',
+  'js/main.js?v=6',
   'manifest.json',
-  'favicon.ico',
+  'favicon.ico?v=6',
   'assets/branding/slingshot-logo.png',
   'assets/branding/slingshot-logo-transparent.png',
-  'assets/branding/icon-192.png',
-  'assets/branding/icon-512.png',
-  'assets/branding/icon-maskable-512.png',
-  'assets/branding/apple-touch-icon.png',
-  'assets/branding/favicon-32x32.png',
+  'public/assets/aistudio/FAIKNEXUS_Neon_Orbit_Emblem__1__9cf31207.png',
+  'assets/branding/icon-192.png?v=6',
+  'assets/branding/icon-512.png?v=6',
+  'assets/branding/icon-maskable-512.png?v=6',
+  'assets/branding/apple-touch-icon.png?v=6',
+  'assets/branding/favicon-32x32.png?v=6',
   'kaif.png',
   'ik .png',
   'biku pal.png',
