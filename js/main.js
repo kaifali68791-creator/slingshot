@@ -724,6 +724,7 @@
       const cfg = Settings.load();
 
       if (this.isOverlay) {
+        this.scene.bringToTop();
         const vw = this.scale.width || 900;
         const vh = this.scale.height || 640;
         this.add.rectangle(vw / 2, vh / 2, vw, vh, 0x040914, 0.82).setInteractive();
@@ -833,6 +834,7 @@
       const cy = (this.scale.height || 640) / 2;
 
       if (this.isOverlay) {
+        this.scene.bringToTop();
         const vw = this.scale.width || 900;
         const vh = this.scale.height || 640;
         this.add.rectangle(vw / 2, vh / 2, vw, vh, 0x040914, 0.84).setInteractive();
@@ -1736,12 +1738,14 @@
         if (this._transitioning || this.scene.isActive('SettingsScene')) return;
         this.scene.pause();
         this.scene.launch('SettingsScene', { returnTo: 'GameScene', overlay: true });
+        this.scene.bringToTop('SettingsScene');
       }, { width: 132, height: 44, fontSize: '15px', theme: 'navy' });
 
       const helpBtn = createArcadeButton(this, cx + 72, cy + 76, 'How to Play', () => {
         if (this._transitioning || this.scene.isActive('HowToPlayScene')) return;
         this.scene.pause();
         this.scene.launch('HowToPlayScene', { returnTo: 'GameScene', overlay: true });
+        this.scene.bringToTop('HowToPlayScene');
       }, { width: 132, height: 44, fontSize: '15px', theme: 'navy' });
 
       const levelsBtn = createArcadeButton(this, cx - 72, cy + 136, 'Levels', () => {
@@ -1756,6 +1760,20 @@
       c.list.forEach((child) => {
         if (child && typeof child.setScrollFactor === 'function') child.setScrollFactor(0);
       });
+
+      const syncPauseLabels = () => {
+        if (trajBtn && trajBtn.scene) {
+          trajBtn.setButtonText(trajLabel());
+        }
+        if (this.soundToggle && this.soundToggle.scene) {
+          this.soundToggle.setButtonText(GameAudio.enabled ? 'SFX ON' : 'SFX OFF');
+        }
+      };
+      this.events.on('resume', syncPauseLabels);
+      c.once('destroy', () => {
+        this.events.off('resume', syncPauseLabels);
+      });
+
       this.pauseOverlay = c;
     }
 
@@ -2672,10 +2690,10 @@
       BootScene,
       TitleScene,
       LevelSelectScene,
-      SettingsScene,
-      HowToPlayScene,
       ProgressScene,
-      GameScene
+      GameScene,
+      SettingsScene,
+      HowToPlayScene
     ],
     scale: {
       mode: Phaser.Scale.FIT,
