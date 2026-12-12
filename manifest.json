@@ -1,10 +1,9 @@
 {
-  "id": "/",
   "name": "SLINGSHOT",
   "short_name": "SLINGSHOT",
   "description": "A physics-based slingshot game starring Kaif and friends. Knock every target down across 20 hand-crafted levels!",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "landscape",
   "background_color": "#060d1b",

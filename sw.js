@@ -1,11 +1,12 @@
 // Service Worker for SLINGSHOT — Offline Support
-// Cache version: slingshot-v5 (aligned with ?v=6 assets, FAIKNEXUS branding & icons)
+// Cache version: slingshot-v7 (origin-isolated cache cleanup & scoped lookups for GitHub Pages)
 
-const CACHE_NAME = 'slingshot-v5';
-const RUNTIME_CACHE = 'slingshot-runtime-v5';
+const CACHE_PREFIX = 'slingshot-';
+const CACHE_NAME = 'slingshot-v7';
+const RUNTIME_CACHE = 'slingshot-runtime-v7';
 
 const CORE_FILES = [
-  '/',
+  './',
   'index.html',
   'css/styles.css?v=6',
   'js/lib/phaser.min.js',
@@ -14,7 +15,7 @@ const CORE_FILES = [
   'js/levels.js?v=6',
   'js/ui.js?v=6',
   'js/main.js?v=6',
-  'manifest.json',
+  'manifest.json?v=7',
   'favicon.ico?v=6',
   'assets/branding/slingshot-logo.png',
   'assets/branding/slingshot-logo-transparent.png',
@@ -31,6 +32,17 @@ const CORE_FILES = [
   'new group.png',
   'assets/mountain.jpg'
 ];
+
+function matchCore(request, options) {
+  return caches.open(CACHE_NAME).then((cache) => cache.match(request, options));
+}
+
+function matchProjectCaches(request, options) {
+  return matchCore(request, options).then((res) => {
+    if (res) return res;
+    return caches.open(RUNTIME_CACHE).then((cache) => cache.match(request, options));
+  });
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -60,7 +72,7 @@ self.addEventListener('activate', (event) => {
       .then((cacheNames) => {
         return Promise.all(
           cacheNames
-            .filter((name) => name !== CACHE_NAME && name !== RUNTIME_CACHE)
+            .filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME && name !== RUNTIME_CACHE)
             .map((name) => caches.delete(name))
         );
       })
@@ -74,25 +86,34 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   if (!url.protocol.startsWith('http')) return;
   if (url.origin !== self.location.origin) return;
+  if (!event.request.url.startsWith(self.registration.scope)) return;
 
-  // Navigation requests: network-first with offline index.html fallback
+  // Navigation requests: network-first with subpath-safe offline fallback
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
-            const clone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('index.html', clone));
+            const cloneIndex = networkResponse.clone();
+            const cloneRoot = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put('index.html', cloneIndex);
+              cache.put('./', cloneRoot);
+            });
           }
           return networkResponse;
         })
-        .catch(() => caches.match('index.html').then((r) => r || caches.match('/')))
+        .catch(() => {
+          return matchCore(event.request, { ignoreSearch: true })
+            .then((r) => r || matchCore('./'))
+            .then((r) => r || matchCore('index.html'));
+        })
     );
     return;
   }
 
-  // CSS and JavaScript assets: safe network-first with cache fallback when offline
-  if (/\.(css|js)$/i.test(url.pathname)) {
+  // Manifest, CSS, and JavaScript assets: network-first so updated launch configs & code apply cleanly
+  if (/\.(css|js)$/i.test(url.pathname) || /\/manifest\.json$/i.test(url.pathname)) {
     event.respondWith(
       fetch(event.request)
         .then((networkResponse) => {
@@ -103,17 +124,17 @@ self.addEventListener('fetch', (event) => {
           return networkResponse;
         })
         .catch(() => {
-          return caches.match(event.request).then((cached) => {
-            return cached || caches.match(event.request, { ignoreSearch: true });
+          return matchProjectCaches(event.request).then((cached) => {
+            return cached || matchProjectCaches(event.request, { ignoreSearch: true });
           });
         })
     );
     return;
   }
 
-  // Images, manifest, and other static assets: cache-first with runtime caching
+  // Images and other static assets: cache-first with runtime caching
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
+    matchProjectCaches(event.request).then((cachedResponse) => {
       if (cachedResponse) return cachedResponse;
       return fetch(event.request).then((networkResponse) => {
         if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== 'basic') {
@@ -124,7 +145,7 @@ self.addEventListener('fetch', (event) => {
         return networkResponse;
       }).catch(() => {
         if (event.request.destination === 'document') {
-          return caches.match('index.html');
+          return matchCore('./').then((r) => r || matchCore('index.html'));
         }
         return new Response('', { status: 503, statusText: 'Offline' });
       });
